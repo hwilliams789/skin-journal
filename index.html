@@ -10,279 +10,240 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --sage: #8BAF8B;
-    --sage-light: #C8DCC8;
-    --sage-pale: #EEF5EE;
-    --blush: #E8C4B8;
-    --blush-light: #F5E4DC;
-    --blush-pale: #FDF6F3;
-    --cream: #FAF7F2;
-    --warm-white: #FFFDF9;
-    --text-dark: #2D3320;
-    --text-mid: #5A6345;
-    --text-soft: #8A9475;
-    --text-hint: #B5BDA5;
-    --border: #DDE5D4;
-    --border-soft: #EAF0E3;
-    --amber: #D4A853;
-    --amber-light: #F5E8C8;
-    --red: #C47070;
-    --red-light: #F5DDD8;
-    --blue: #7090B8;
-    --blue-light: #D8E5F0;
-    --shadow-sm: 0 1px 4px rgba(45,51,32,0.06);
-    --shadow-md: 0 4px 16px rgba(45,51,32,0.10);
-    --r: 16px;
-    --r-sm: 10px;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--cream);
-    color: var(--text-dark);
-    min-height: 100vh;
-    max-width: 430px;
-    margin: 0 auto;
-  }
-  h1,h2,h3 { font-family: 'Lora', serif; }
-
-  /* ── NAV ── */
-  .bottom-nav {
-    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-    width: 100%; max-width: 430px;
-    background: var(--warm-white);
-    border-top: 1px solid var(--border);
-    display: flex; justify-content: space-around;
-    padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
-    z-index: 100;
-  }
-  .nav-btn {
-    display: flex; flex-direction: column; align-items: center; gap: 3px;
-    background: none; border: none; cursor: pointer;
-    font-family: 'DM Sans', sans-serif; font-size: 10px; color: var(--text-hint);
-    padding: 4px 16px; border-radius: 12px; transition: all 0.2s;
-  }
-  .nav-btn.active { color: var(--sage); }
-  .nav-icon { font-size: 22px; line-height: 1; }
-
-  /* ── SCREENS ── */
-  .screen { display: none; padding: 0 0 90px; }
-  .screen.active { display: block; }
-
-  /* ── HEADER ── */
-  .page-header {
-    padding: 56px 20px 20px;
-    background: linear-gradient(to bottom, var(--sage-pale), var(--cream));
-  }
-  .page-header .date-line { font-size: 12px; color: var(--text-soft); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
-  .page-header h1 { font-size: 26px; font-weight: 400; color: var(--text-dark); }
-  .page-header .subtitle { font-size: 13px; color: var(--text-mid); margin-top: 4px; }
-
-  /* ── CARDS ── */
-  .card {
-    background: var(--warm-white); border-radius: var(--r);
-    border: 1px solid var(--border-soft);
-    box-shadow: var(--shadow-sm);
-    margin: 0 16px 14px;
-    overflow: hidden;
-  }
-  .card-header {
-    padding: 16px 18px 12px;
-    display: flex; align-items: center; gap: 10px;
-    border-bottom: 1px solid var(--border-soft);
-  }
-  .card-icon { font-size: 18px; }
-  .card-title { font-size: 14px; font-weight: 500; color: var(--text-dark); }
-  .card-body { padding: 16px 18px; }
-
-  /* ── INPUTS ── */
-  textarea, input[type="text"], input[type="number"], input[type="date"], select {
-    width: 100%; font-family: 'DM Sans', sans-serif; font-size: 14px;
-    color: var(--text-dark); background: var(--cream);
-    border: 1px solid var(--border); border-radius: var(--r-sm);
-    padding: 10px 12px; outline: none; transition: border 0.2s;
-    -webkit-appearance: none; appearance: none;
-  }
-  textarea:focus, input:focus, select:focus { border-color: var(--sage); background: var(--warm-white); }
-  textarea { resize: none; min-height: 80px; line-height: 1.55; }
-  label.field-label { font-size: 12px; color: var(--text-soft); letter-spacing: 0.05em; text-transform: uppercase; display: block; margin-bottom: 6px; }
-
-  /* ── TICK GROUPS ── */
-  .tick-group { display: flex; flex-wrap: wrap; gap: 8px; }
-  .tick-item {
-    display: flex; align-items: center; gap: 6px;
-    background: var(--cream); border: 1px solid var(--border);
-    border-radius: 20px; padding: 6px 12px; cursor: pointer;
-    font-size: 13px; color: var(--text-mid); transition: all 0.15s;
-    user-select: none;
-  }
-  .tick-item.checked { background: var(--sage-pale); border-color: var(--sage); color: var(--text-dark); font-weight: 500; }
-  .tick-item input { display: none; }
-  .tick-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: background 0.15s; }
-  .tick-item.checked .tick-dot { background: var(--sage); }
-
-  /* ── SEVERITY SLIDER ── */
-  .severity-row { display: flex; align-items: center; gap: 12px; }
-  .severity-slider { flex: 1; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 3px; outline: none; cursor: pointer; }
-  .severity-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--warm-white); border: 2px solid var(--sage); box-shadow: var(--shadow-sm); }
-  .severity-badge { min-width: 32px; text-align: center; font-size: 13px; font-weight: 500; padding: 4px 8px; border-radius: 8px; }
-
-  /* ── WATER TRACKER ── */
-  .water-track { display: flex; align-items: center; gap: 12px; }
-  .water-cups { display: flex; gap: 6px; flex-wrap: wrap; }
-  .water-cup { width: 34px; height: 34px; border-radius: 8px; background: var(--cream); border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 17px; cursor: pointer; transition: all 0.15s; }
-  .water-cup.filled { background: var(--blue-light); border-color: var(--blue); }
-  .water-label { font-size: 12px; color: var(--text-soft); margin-top: 6px; }
-
-  /* ── WEATHER STRIP ── */
-  .weather-strip {
-    background: var(--blue-light); border: 1px solid #C0D4E8;
-    border-radius: var(--r-sm); padding: 12px 14px;
-    display: flex; align-items: center; gap: 12px;
-    margin: 0 16px 14px;
-  }
-  .weather-icon { font-size: 28px; }
-  .weather-data { flex: 1; }
-  .weather-temp { font-size: 20px; font-weight: 500; color: var(--blue); font-family: 'Lora', serif; }
-  .weather-detail { font-size: 11px; color: var(--text-soft); margin-top: 2px; }
-  .weather-fetch-btn { font-size: 11px; padding: 6px 12px; border-radius: 20px; border: 1px solid var(--blue); background: transparent; color: var(--blue); cursor: pointer; font-family: 'DM Sans', sans-serif; }
-
-  /* ── SAVE BUTTON ── */
-  .save-btn {
-    display: block; width: calc(100% - 32px); margin: 6px 16px 0;
-    background: var(--sage); color: white; border: none;
-    border-radius: var(--r-sm); padding: 15px; font-size: 15px; font-weight: 500;
-    font-family: 'DM Sans', sans-serif; cursor: pointer; letter-spacing: 0.03em;
-    transition: background 0.2s; box-shadow: var(--shadow-md);
-  }
-  .save-btn:active { background: var(--text-mid); }
-
-  /* ── INSIGHTS SCREEN ── */
-  .insight-card {
-    background: var(--warm-white); border-radius: var(--r);
-    border: 1px solid var(--border-soft); box-shadow: var(--shadow-sm);
-    margin: 0 16px 14px; padding: 18px;
-  }
-  .insight-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-soft); margin-bottom: 6px; }
-  .insight-text { font-size: 14px; color: var(--text-dark); line-height: 1.6; }
-  .insight-text em { font-style: italic; color: var(--text-mid); }
-  .ai-thinking { display: flex; align-items: center; gap: 10px; padding: 16px 18px; color: var(--text-soft); font-size: 13px; }
-  .dot-pulse { display: flex; gap: 4px; }
-  .dot-pulse span { width: 6px; height: 6px; border-radius: 50%; background: var(--sage); animation: pulse 1.2s ease-in-out infinite; }
-  .dot-pulse span:nth-child(2) { animation-delay: 0.2s; }
-  .dot-pulse span:nth-child(3) { animation-delay: 0.4s; }
-  @keyframes pulse { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
-
-  /* ── HISTORY ── */
-  .history-day {
-    background: var(--warm-white); border-radius: var(--r);
-    border: 1px solid var(--border-soft); margin: 0 16px 12px; overflow: hidden;
-  }
-  .history-day-header {
-    padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
-    cursor: pointer;
-  }
-  .history-date { font-size: 13px; font-weight: 500; }
-  .history-tags { display: flex; gap: 6px; flex-wrap: wrap; }
-  .htag { font-size: 11px; padding: 3px 8px; border-radius: 20px; }
-  .htag.good { background: var(--sage-pale); color: var(--sage); border: 1px solid var(--sage-light); }
-  .htag.mild { background: var(--amber-light); color: var(--amber); border: 1px solid #E8CC8C; }
-  .htag.bad { background: var(--red-light); color: var(--red); border: 1px solid #E8B8B8; }
-  .history-detail { padding: 0 16px 14px; font-size: 13px; color: var(--text-mid); line-height: 1.6; border-top: 1px solid var(--border-soft); display: none; }
-  .history-detail.open { display: block; }
-
-  /* ── SETTINGS ── */
-  .settings-section { margin: 0 16px 20px; }
-  .settings-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-soft); margin-bottom: 10px; padding-left: 2px; }
-  .settings-row { background: var(--warm-white); border: 1px solid var(--border-soft); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
-  .settings-row:first-of-type { border-radius: var(--r-sm) var(--r-sm) 0 0; }
-  .settings-row:last-of-type { border-radius: 0 0 var(--r-sm) var(--r-sm); border-top: none; }
-  .settings-row:only-of-type { border-radius: var(--r-sm); }
-  .settings-row-label { font-size: 14px; }
-  .settings-row-value { font-size: 13px; color: var(--text-soft); }
-
-  /* ── TREATMENT PLAN BADGE ── */
-  .plan-badge {
-    background: var(--blush-light); border: 1px solid var(--blush);
-    border-radius: var(--r-sm); padding: 14px 16px; margin: 0 16px 14px;
-    display: flex; align-items: center; gap: 12px;
-  }
-  .plan-badge-icon { font-size: 22px; }
-  .plan-badge-text { flex: 1; }
-  .plan-badge-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #A07068; margin-bottom: 2px; }
-  .plan-badge-name { font-size: 14px; font-weight: 500; color: var(--text-dark); }
-  .plan-badge-btn { font-size: 11px; padding: 6px 12px; border-radius: 20px; border: 1px solid var(--blush); background: transparent; color: #A07068; cursor: pointer; font-family: 'DM Sans', sans-serif; }
-
-  /* ── MODAL ── */
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(45,51,32,0.35); z-index: 200; display: none; align-items: flex-end; justify-content: center; }
-  .modal-backdrop.open { display: flex; }
-  .modal { background: var(--warm-white); border-radius: 24px 24px 0 0; width: 100%; max-width: 430px; padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); max-height: 85vh; overflow-y: auto; }
-  .modal-handle { width: 36px; height: 4px; border-radius: 2px; background: var(--border); margin: 0 auto 20px; }
-  .modal h2 { font-size: 18px; font-weight: 400; margin-bottom: 16px; }
-  .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
-  .modal-btn { flex: 1; padding: 13px; border-radius: var(--r-sm); font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; border: 1.5px solid var(--border); background: transparent; color: var(--text-dark); }
-  .modal-btn.primary { background: var(--sage); color: white; border-color: var(--sage); }
-  .tag-input-row { display: flex; gap: 8px; margin-bottom: 10px; }
-  .tag-input-row input { flex: 1; }
-  .add-tag-btn { padding: 0 14px; border-radius: var(--r-sm); border: 1px solid var(--sage); background: var(--sage-pale); color: var(--sage); cursor: pointer; font-size: 20px; font-family: 'DM Sans', sans-serif; }
-  .removable-tag { display: inline-flex; align-items: center; gap: 5px; background: var(--cream); border: 1px solid var(--border); border-radius: 20px; padding: 5px 10px; font-size: 13px; margin: 3px; }
-  .remove-tag { cursor: pointer; color: var(--text-hint); font-size: 16px; line-height: 1; }
-
-  /* ── CYCLE ── */
-  .cycle-grid { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-  .cycle-day { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; color: var(--text-mid); transition: all 0.15s; }
-  .cycle-day.period { background: var(--red-light); border-color: var(--red); color: var(--red); font-weight: 500; }
-  .cycle-day.luteal { background: var(--amber-light); border-color: var(--amber); }
-  .cycle-day.follicular { background: var(--sage-pale); border-color: var(--sage); }
-  .cycle-day.today { box-shadow: 0 0 0 2px var(--text-mid); }
-
-  /* ── MISC ── */
-  .spacer { height: 8px; }
-  .field-row { margin-bottom: 14px; }
-  .inline-row { display: flex; gap: 10px; }
-  .inline-row > * { flex: 1; }
-  .section-divider { height: 1px; background: var(--border-soft); margin: 14px 0; }
-  .empty-state { text-align: center; padding: 40px 20px; color: var(--text-hint); font-size: 14px; font-style: italic; font-family: 'Lora', serif; }
-  .streak-bar { display: flex; gap: 5px; margin-top: 8px; }
-  .streak-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
-  .streak-dot.done { background: var(--sage); }
-  .streak-dot.today { background: var(--amber); }
+:root{
+  --sage:#8BAF8B;--sage-light:#C8DCC8;--sage-pale:#EEF5EE;
+  --blush:#E8C4B8;--blush-light:#F5E4DC;--blush-pale:#FDF6F3;
+  --cream:#FAF7F2;--warm-white:#FFFDF9;
+  --text-dark:#2D3320;--text-mid:#5A6345;--text-soft:#8A9475;--text-hint:#B5BDA5;
+  --border:#DDE5D4;--border-soft:#EAF0E3;
+  --amber:#D4A853;--amber-light:#F5E8C8;
+  --red:#C47070;--red-light:#F5DDD8;
+  --blue:#7090B8;--blue-light:#D8E5F0;
+  --purple:#9B84B8;--purple-light:#EDE6F5;
+  --shadow-sm:0 1px 4px rgba(45,51,32,0.06);--shadow-md:0 4px 16px rgba(45,51,32,0.10);
+  --r:16px;--r-sm:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text-dark);min-height:100vh;max-width:430px;margin:0 auto;}
+h1,h2,h3{font-family:'Lora',serif;}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--warm-white);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:100;}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:10px;color:var(--text-hint);padding:4px 14px;border-radius:12px;transition:all 0.2s;}
+.nav-btn.active{color:var(--sage);}
+.nav-icon{font-size:22px;line-height:1;}
+.screen{display:none;padding:0 0 90px;}
+.screen.active{display:block;}
+.page-header{padding:56px 20px 20px;background:linear-gradient(to bottom,var(--sage-pale),var(--cream));}
+.page-header .date-line{font-size:12px;color:var(--text-soft);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;}
+.page-header h1{font-size:26px;font-weight:400;color:var(--text-dark);}
+.page-header .subtitle{font-size:13px;color:var(--text-mid);margin-top:4px;}
+.card{background:var(--warm-white);border-radius:var(--r);border:1px solid var(--border-soft);box-shadow:var(--shadow-sm);margin:0 16px 14px;overflow:hidden;}
+.card-header{padding:16px 18px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border-soft);}
+.card-icon{font-size:18px;}
+.card-title{font-size:14px;font-weight:500;color:var(--text-dark);}
+.card-body{padding:16px 18px;}
+textarea,input[type="text"],input[type="number"],input[type="date"],select{width:100%;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text-dark);background:var(--cream);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px;outline:none;transition:border 0.2s;-webkit-appearance:none;appearance:none;}
+textarea:focus,input:focus,select:focus{border-color:var(--sage);background:var(--warm-white);}
+textarea{resize:none;min-height:80px;line-height:1.55;}
+label.field-label{font-size:12px;color:var(--text-soft);letter-spacing:0.05em;text-transform:uppercase;display:block;margin-bottom:6px;}
+.tick-group{display:flex;flex-wrap:wrap;gap:8px;}
+.tick-item{display:flex;align-items:center;gap:6px;background:var(--cream);border:1px solid var(--border);border-radius:20px;padding:6px 12px;cursor:pointer;font-size:13px;color:var(--text-mid);transition:all 0.15s;user-select:none;}
+.tick-item.checked{background:var(--sage-pale);border-color:var(--sage);color:var(--text-dark);font-weight:500;}
+.tick-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:background 0.15s;flex-shrink:0;}
+.tick-item.checked .tick-dot{background:var(--sage);}
+.severity-row{display:flex;align-items:center;gap:12px;}
+.severity-slider{flex:1;-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;outline:none;cursor:pointer;}
+.severity-slider::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--warm-white);border:2px solid var(--sage);box-shadow:var(--shadow-sm);}
+.severity-badge{min-width:32px;text-align:center;font-size:13px;font-weight:500;padding:4px 8px;border-radius:8px;}
+.water-header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.unit-toggle{display:flex;border:1px solid var(--border);border-radius:20px;overflow:hidden;}
+.unit-btn{padding:5px 10px;font-size:12px;font-family:'DM Sans',sans-serif;background:none;border:none;cursor:pointer;color:var(--text-soft);transition:all 0.15s;}
+.unit-btn.active{background:var(--sage);color:white;}
+.water-input-row{display:flex;align-items:center;gap:10px;}
+.water-input-row input{flex:1;font-size:18px;font-family:'Lora',serif;font-weight:400;text-align:center;padding:10px;}
+.water-input-suffix{font-size:13px;color:var(--text-soft);white-space:nowrap;}
+.water-label{font-size:12px;color:var(--text-soft);margin-top:6px;}
+.weather-strip{background:var(--blue-light);border:1px solid #C0D4E8;border-radius:var(--r-sm);padding:12px 14px;display:flex;align-items:center;gap:10px;margin:0 16px 14px;}
+.weather-icon{font-size:24px;}
+.weather-data{flex:1;min-width:0;}
+.weather-temp{font-size:18px;font-weight:500;color:var(--blue);font-family:'Lora',serif;}
+.weather-detail{font-size:11px;color:var(--text-soft);margin-top:2px;}
+.weather-fetch-btn{font-size:11px;padding:6px 10px;border-radius:20px;border:1px solid var(--blue);background:transparent;color:var(--blue);cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+.aqi-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;}
+.aqi-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:2px 7px;border-radius:20px;}
+.aqi-good{background:#E8F5E9;color:#388E3C;}
+.aqi-fair{background:var(--amber-light);color:#8A6010;}
+.aqi-poor{background:var(--red-light);color:var(--red);}
+.plan-badge{background:var(--blush-light);border:1px solid var(--blush);border-radius:var(--r-sm);padding:14px 16px;margin:0 16px 14px;}
+.plan-badge-top{display:flex;align-items:center;gap:10px;}
+.plan-badge-icon{font-size:22px;}
+.plan-badge-text{flex:1;}
+.plan-badge-label{font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:#A07068;margin-bottom:4px;}
+.plan-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.plan-chip{font-size:12px;padding:4px 10px;border-radius:20px;background:var(--blush-pale);border:1px solid var(--blush);color:var(--text-dark);}
+.plan-badge-btn{font-size:11px;padding:6px 12px;border-radius:20px;border:1px solid var(--blush);background:transparent;color:#A07068;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+.save-btn{display:block;width:calc(100% - 32px);margin:6px 16px 0;background:var(--sage);color:white;border:none;border-radius:var(--r-sm);padding:15px;font-size:15px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;letter-spacing:0.03em;transition:background 0.2s;box-shadow:var(--shadow-md);}
+.save-btn:active{background:var(--text-mid);}
+.insight-card{background:var(--warm-white);border-radius:var(--r);border:1px solid var(--border-soft);box-shadow:var(--shadow-sm);margin:0 16px 14px;padding:18px;}
+.insight-label{font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-soft);margin-bottom:6px;}
+.insight-text{font-size:14px;color:var(--text-dark);line-height:1.6;}
+.ai-thinking{display:flex;align-items:center;gap:10px;padding:16px 18px;color:var(--text-soft);font-size:13px;}
+.dot-pulse{display:flex;gap:4px;}
+.dot-pulse span{width:6px;height:6px;border-radius:50%;background:var(--sage);animation:pulse 1.2s ease-in-out infinite;}
+.dot-pulse span:nth-child(2){animation-delay:0.2s;}
+.dot-pulse span:nth-child(3){animation-delay:0.4s;}
+@keyframes pulse{0%,80%,100%{transform:scale(0.6);opacity:0.4}40%{transform:scale(1);opacity:1}}
+.insights-tab-row{display:flex;gap:6px;padding:0 16px 14px;}
+.insights-tab{flex:1;padding:8px 4px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:transparent;font-size:11px;font-family:'DM Sans',sans-serif;color:var(--text-mid);cursor:pointer;text-align:center;transition:all 0.15s;line-height:1.3;}
+.insights-tab.active{background:var(--blush-light);border-color:var(--blush);color:var(--text-dark);font-weight:500;}
+.trigger-alert{background:#FFFBEA;border:1px solid #FFD54F;border-radius:var(--r-sm);padding:12px 14px;margin:0 16px 14px;display:flex;gap:10px;align-items:flex-start;}
+.trigger-alert-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.trigger-alert-text{font-size:13px;color:#5D4037;line-height:1.5;}
+.trigger-alert-title{font-weight:500;margin-bottom:2px;}
+.sev-chart{display:flex;align-items:flex-end;gap:4px;padding:4px 0 0;}
+.sev-bar-col{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0;width:26px;}
+.sev-bar{width:18px;border-radius:3px 3px 0 0;}
+.sev-bar-lbl{font-size:9px;color:var(--text-hint);text-align:center;line-height:1.2;}
+.weekly-avg-strip{background:var(--warm-white);border:1px solid var(--border-soft);border-radius:var(--r-sm);margin:0 16px 12px;padding:12px 16px;display:flex;align-items:center;gap:14px;}
+.weekly-avg-num{font-size:28px;font-weight:400;font-family:'Lora',serif;line-height:1;}
+.weekly-avg-lbl{font-size:11px;color:var(--text-soft);margin-top:2px;}
+.month-nav{display:flex;align-items:center;justify-content:space-between;padding:0 16px 10px;}
+.month-nav-btn{background:none;border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:13px;cursor:pointer;color:var(--text-mid);font-family:'DM Sans',sans-serif;}
+.month-lbl{font-size:15px;font-weight:500;font-family:'Lora',serif;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;padding:0 16px;}
+.cal-dow{text-align:center;font-size:10px;color:var(--text-hint);padding:3px 0;letter-spacing:0.04em;}
+.cal-day{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;transition:all 0.15s;}
+.cal-day.sev-good{background:var(--sage-pale);color:var(--sage);font-weight:500;}
+.cal-day.sev-mild{background:var(--amber-light);color:#8A6010;font-weight:500;}
+.cal-day.sev-bad{background:var(--red-light);color:var(--red);font-weight:500;}
+.cal-day.today-ring{box-shadow:0 0 0 2px var(--text-mid);}
+.cal-day.other-month{color:var(--border);pointer-events:none;}
+.cal-day.selected-day{box-shadow:0 0 0 2px var(--sage);}
+.cal-detail{background:var(--warm-white);border:1px solid var(--border-soft);border-radius:var(--r-sm);margin:6px 16px 0;padding:12px 14px;font-size:13px;color:var(--text-mid);line-height:1.6;display:none;}
+.cal-detail.open{display:block;}
+.history-day{background:var(--warm-white);border-radius:var(--r);border:1px solid var(--border-soft);margin:0 16px 12px;overflow:hidden;}
+.history-day-header{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;}
+.history-date{font-size:13px;font-weight:500;}
+.history-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.htag{font-size:11px;padding:3px 8px;border-radius:20px;}
+.htag.good{background:var(--sage-pale);color:var(--sage);border:1px solid var(--sage-light);}
+.htag.mild{background:var(--amber-light);color:var(--amber);border:1px solid #E8CC8C;}
+.htag.bad{background:var(--red-light);color:var(--red);border:1px solid #E8B8B8;}
+.history-detail{padding:0 16px 14px;font-size:13px;color:var(--text-mid);line-height:1.7;border-top:1px solid var(--border-soft);display:none;}
+.history-detail.open{display:block;}
+.settings-section{margin:0 16px 20px;}
+.settings-title{font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-soft);margin-bottom:10px;padding-left:2px;}
+.settings-row{background:var(--warm-white);border:1px solid var(--border-soft);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;}
+.settings-row+.settings-row{border-top:none;}
+.settings-row:first-child{border-radius:var(--r-sm) var(--r-sm) 0 0;}
+.settings-row:last-child{border-radius:0 0 var(--r-sm) var(--r-sm);}
+.settings-row:only-child{border-radius:var(--r-sm);}
+.settings-row-label{font-size:14px;}
+.settings-row-value{font-size:13px;color:var(--text-soft);}
+.cycle-info-strip{background:var(--purple-light);border:1px solid #C8B8DC;border-radius:var(--r-sm);padding:12px 14px;margin:0 16px 14px;}
+.cycle-info-top{display:flex;align-items:center;gap:10px;}
+.cycle-phase-badge{font-size:12px;font-weight:500;padding:4px 10px;border-radius:20px;}
+.cycle-phase-badge.period{background:var(--red-light);color:var(--red);}
+.cycle-phase-badge.follicular{background:var(--sage-pale);color:var(--sage);}
+.cycle-phase-badge.ovulation{background:var(--amber-light);color:var(--amber);}
+.cycle-phase-badge.luteal{background:var(--purple-light);color:var(--purple);border:1px solid #C8B8DC;}
+.cycle-day-num{font-size:22px;font-weight:500;font-family:'Lora',serif;color:var(--purple);}
+.cycle-detail{font-size:12px;color:var(--text-soft);margin-top:4px;}
+.cycle-mini-cal{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px;}
+.cmc-day{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;border:1px solid transparent;color:var(--text-soft);}
+.cmc-day.period{background:var(--red-light);color:var(--red);border-color:#E8B8B8;font-weight:500;}
+.cmc-day.follicular{background:var(--sage-pale);color:var(--sage);}
+.cmc-day.ovulation{background:var(--amber-light);color:var(--amber);}
+.cmc-day.luteal{background:var(--purple-light);color:var(--purple);}
+.cmc-day.today{box-shadow:0 0 0 2px var(--text-dark);}
+.cmc-day.future{opacity:0.4;}
+.cycle-edit-btn{font-size:11px;padding:5px 10px;border-radius:20px;border:1px solid #C8B8DC;background:transparent;color:var(--purple);cursor:pointer;font-family:'DM Sans',sans-serif;}
+.modal-backdrop{position:fixed;inset:0;background:rgba(45,51,32,0.35);z-index:200;display:none;align-items:flex-end;justify-content:center;}
+.modal-backdrop.open{display:flex;}
+.modal{background:var(--warm-white);border-radius:24px 24px 0 0;width:100%;max-width:430px;padding:24px 20px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto;}
+.modal-handle{width:36px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 20px;}
+.modal h2{font-size:18px;font-weight:400;margin-bottom:16px;}
+.modal p.modal-note{font-size:13px;color:var(--text-soft);margin-bottom:14px;line-height:1.5;}
+.modal-actions{display:flex;gap:10px;margin-top:20px;}
+.modal-btn{flex:1;padding:13px;border-radius:var(--r-sm);font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;border:1.5px solid var(--border);background:transparent;color:var(--text-dark);}
+.modal-btn.primary{background:var(--sage);color:white;border-color:var(--sage);}
+.tag-input-row{display:flex;gap:8px;margin-bottom:10px;}
+.tag-input-row input{flex:1;}
+.add-tag-btn{padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--sage);background:var(--sage-pale);color:var(--sage);cursor:pointer;font-size:20px;font-family:'DM Sans',sans-serif;}
+.removable-tag{display:inline-flex;align-items:center;gap:5px;background:var(--cream);border:1px solid var(--border);border-radius:20px;padding:5px 10px;font-size:13px;margin:3px;}
+.remove-tag{cursor:pointer;color:var(--text-hint);font-size:16px;line-height:1;}
+.plan-list-item{display:flex;align-items:center;justify-content:space-between;background:var(--cream);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px;margin-bottom:8px;}
+.plan-list-item.active-plan{background:var(--sage-pale);border-color:var(--sage);}
+.plan-check{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.plan-check.checked{background:var(--sage);border-color:var(--sage);color:white;font-size:11px;}
+.photo-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.photo-thumb-wrap{position:relative;width:80px;height:80px;flex-shrink:0;}
+.photo-thumb{width:80px;height:80px;border-radius:10px;object-fit:cover;border:1px solid var(--border);cursor:pointer;display:block;}
+.photo-remove{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--red);color:white;border:none;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;}
+.photo-add-btn{width:80px;height:80px;border-radius:10px;border:1.5px dashed var(--border);background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:2px;color:var(--text-hint);font-size:10px;text-align:center;}
+.photo-add-btn .photo-add-icon{font-size:24px;}
+.photo-modal-img{width:100%;border-radius:var(--r-sm);max-height:55vh;object-fit:contain;}
+.field-row{margin-bottom:14px;}
+.inline-row{display:flex;gap:10px;}
+.inline-row>*{flex:1;}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text-hint);font-size:14px;font-style:italic;font-family:'Lora',serif;}
+.streak-bar{display:flex;gap:5px;margin-top:8px;}
+.streak-dot{width:10px;height:10px;border-radius:50%;background:var(--border);}
+.streak-dot.done{background:var(--sage);}
+.streak-dot.today{background:var(--amber);}
 </style>
 </head>
 <body>
 
-<!-- ═══════════════════════════════════════
-     SCREEN: LOG (HOME)
-═══════════════════════════════════════ -->
+<!-- LOG -->
 <div id="screen-log" class="screen active">
   <div class="page-header">
-    <div class="date-line" id="log-date-line">Monday, 23 March 2025</div>
+    <div class="date-line" id="log-date-line"></div>
     <h1>Daily Check-in</h1>
     <div class="subtitle">How are you and your skin today?</div>
   </div>
 
-  <!-- Treatment plan badge -->
   <div class="plan-badge">
-    <div class="plan-badge-icon">🌿</div>
-    <div class="plan-badge-text">
-      <div class="plan-badge-label">Current plan</div>
-      <div class="plan-badge-name" id="current-plan-name">Lifestyle & Diet Changes</div>
+    <div class="plan-badge-top">
+      <div class="plan-badge-icon">🌿</div>
+      <div class="plan-badge-text"><div class="plan-badge-label">Current treatment plans</div></div>
+      <button class="plan-badge-btn" onclick="openModal('modal-plan')">Edit</button>
     </div>
-    <button class="plan-badge-btn" onclick="openModal('modal-plan')">Change</button>
+    <div class="plan-chips" id="plan-chips-display"></div>
   </div>
 
-  <!-- Weather strip -->
+  <div class="cycle-info-strip" id="cycle-strip" style="display:none">
+    <div class="cycle-info-top">
+      <div>
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:#7060A0;margin-bottom:2px">Today</div>
+        <div class="cycle-day-num" id="cycle-strip-day">Day 1</div>
+      </div>
+      <div style="flex:1;padding-left:10px">
+        <span class="cycle-phase-badge" id="cycle-strip-phase">Period</span>
+        <div class="cycle-detail" id="cycle-strip-detail"></div>
+      </div>
+      <button class="cycle-edit-btn" onclick="openModal('modal-cycle-edit')">Edit dates</button>
+    </div>
+    <div class="cycle-mini-cal" id="cycle-mini-cal"></div>
+  </div>
+
+  <div class="trigger-alert" id="trigger-alert" style="display:none">
+    <div class="trigger-alert-icon">⚠️</div>
+    <div class="trigger-alert-text">
+      <div class="trigger-alert-title">Possible trigger spotted</div>
+      <div id="trigger-alert-body"></div>
+    </div>
+  </div>
+
   <div class="weather-strip">
     <div class="weather-icon" id="wx-icon">🌤</div>
     <div class="weather-data">
       <div class="weather-temp" id="wx-temp">— °C</div>
-      <div class="weather-detail" id="wx-detail">Tap to fetch today's weather</div>
+      <div class="weather-detail" id="wx-detail">Tap to fetch weather & air quality</div>
+      <div class="aqi-row" id="wx-aqi"></div>
     </div>
     <button class="weather-fetch-btn" onclick="fetchWeather()">Fetch</button>
   </div>
 
-  <!-- Day summary -->
   <div class="card">
     <div class="card-header"><span class="card-icon">📓</span><span class="card-title">Your day</span></div>
     <div class="card-body">
@@ -290,7 +251,6 @@
     </div>
   </div>
 
-  <!-- Food -->
   <div class="card">
     <div class="card-header"><span class="card-icon">🍽</span><span class="card-title">What you ate</span></div>
     <div class="card-body">
@@ -298,71 +258,46 @@
     </div>
   </div>
 
-  <!-- Exercise -->
   <div class="card">
     <div class="card-header"><span class="card-icon">🏃</span><span class="card-title">Exercise</span></div>
-    <div class="card-body">
-      <div class="tick-group" id="exercise-group">
-        <!-- Populated by JS -->
-      </div>
-    </div>
+    <div class="card-body"><div class="tick-group" id="exercise-group"></div></div>
   </div>
 
-  <!-- Water -->
   <div class="card">
     <div class="card-header"><span class="card-icon">💧</span><span class="card-title">Water intake</span></div>
     <div class="card-body">
-      <div class="water-cups" id="water-cups"></div>
-      <div class="water-label" id="water-label">0 of 8 glasses</div>
+      <div class="water-header-row">
+        <label class="field-label" style="margin:0">How much did you drink?</label>
+        <div class="unit-toggle">
+          <button class="unit-btn active" id="unit-btn-ml" onclick="setWaterUnit('ml')">ml / L</button>
+          <button class="unit-btn" id="unit-btn-oz" onclick="setWaterUnit('oz')">fl oz</button>
+        </div>
+      </div>
+      <div class="water-input-row">
+        <input type="number" id="water-input" min="0" max="6000" step="50" placeholder="0" oninput="updateWaterLabel()">
+        <span class="water-input-suffix" id="water-suffix">ml</span>
+      </div>
+      <div class="water-label" id="water-label">Recommended: 2000 ml / 2.0 L per day</div>
     </div>
   </div>
 
-  <!-- Clothes -->
   <div class="card">
     <div class="card-header"><span class="card-icon">👗</span><span class="card-title">What you wore</span></div>
-    <div class="card-body">
-      <div class="tick-group" id="clothes-group"></div>
-    </div>
+    <div class="card-body"><div class="tick-group" id="clothes-group"></div></div>
   </div>
 
-  <!-- Sleep & Steps -->
   <div class="card">
     <div class="card-header"><span class="card-icon">😴</span><span class="card-title">Sleep & steps</span></div>
     <div class="card-body">
       <div class="inline-row">
-        <div class="field-row">
-          <label class="field-label">Sleep (hrs)</label>
-          <input type="number" id="log-sleep" placeholder="7.5" min="0" max="24" step="0.5">
-        </div>
-        <div class="field-row">
-          <label class="field-label">Steps</label>
-          <input type="number" id="log-steps" placeholder="8000" min="0">
-        </div>
+        <div class="field-row"><label class="field-label">Sleep (hrs)</label><input type="number" id="log-sleep" placeholder="7.5" min="0" max="24" step="0.5"></div>
+        <div class="field-row"><label class="field-label">Steps</label><input type="number" id="log-steps" placeholder="8000" min="0"></div>
       </div>
     </div>
   </div>
 
-  <!-- Cycle -->
-  <div class="card">
-    <div class="card-header"><span class="card-icon">🌙</span><span class="card-title">Cycle</span></div>
-    <div class="card-body">
-      <label class="field-label">Cycle day / phase (optional)</label>
-      <select id="log-cycle">
-        <option value="">Not tracking / skip</option>
-        <option value="period">Period day</option>
-        <option value="follicular">Follicular phase (~day 6–13)</option>
-        <option value="ovulation">Ovulation (~day 14)</option>
-        <option value="luteal">Luteal phase (~day 15–28)</option>
-      </select>
-      <div style="height:10px"></div>
-      <label class="field-label">Cycle day number (optional)</label>
-      <input type="number" id="log-cycle-day" placeholder="e.g. 14" min="1" max="40">
-    </div>
-  </div>
-
-  <!-- Eczema check-in -->
-  <div class="card" style="border-color: var(--blush); background: var(--blush-pale);">
-    <div class="card-header" style="border-color: var(--blush-light);">
+  <div class="card" style="border-color:var(--blush);background:var(--blush-pale);">
+    <div class="card-header" style="border-color:var(--blush-light);">
       <span class="card-icon">🌸</span><span class="card-title">Skin check-in</span>
     </div>
     <div class="card-body">
@@ -370,22 +305,29 @@
         <label class="field-label">How does your skin feel today?</label>
         <textarea id="log-skin" placeholder="e.g. 'Itchy on my legs but not very dry. Slight redness on inner elbows.'" rows="3"></textarea>
       </div>
-
       <div class="field-row">
         <label class="field-label">Overall severity</label>
         <div class="severity-row">
           <span style="font-size:18px">😌</span>
           <input type="range" class="severity-slider" id="log-severity" min="0" max="10" value="0"
-            style="background: linear-gradient(to right, var(--sage) 0%, var(--sage) 0%, var(--border) 0%)"
+            style="background:linear-gradient(to right,var(--sage) 0%,var(--sage) 0%,var(--border) 0%)"
             oninput="updateSeverity(this)">
           <span style="font-size:18px">😣</span>
           <span class="severity-badge" id="severity-badge" style="background:var(--sage-pale);color:var(--sage)">0</span>
         </div>
       </div>
-
       <div class="field-row">
         <label class="field-label">Medication taken today</label>
         <div class="tick-group" id="meds-group"></div>
+      </div>
+      <div class="field-row" style="margin-bottom:0">
+        <label class="field-label">Photos</label>
+        <div class="photo-grid" id="photo-grid">
+          <div class="photo-add-btn" onclick="document.getElementById('photo-input').click()">
+            <span class="photo-add-icon">📷</span>Add photo
+          </div>
+        </div>
+        <input type="file" id="photo-input" accept="image/*" capture="environment" style="display:none" onchange="handlePhotoAdd(this)">
       </div>
     </div>
   </div>
@@ -394,9 +336,7 @@
   <div style="height:20px"></div>
 </div>
 
-<!-- ═══════════════════════════════════════
-     SCREEN: INSIGHTS
-═══════════════════════════════════════ -->
+<!-- INSIGHTS -->
 <div id="screen-insights" class="screen">
   <div class="page-header">
     <div class="date-line">AI Analysis</div>
@@ -404,77 +344,99 @@
     <div class="subtitle">What the data is telling us</div>
   </div>
 
-  <div id="insights-content">
-    <div class="empty-state">Log a few days of data,<br>then tap "Analyse" for AI insights</div>
+  <div class="insight-card" id="cycle-sev-card" style="display:none;padding-bottom:10px">
+    <div class="insight-label">Severity by cycle day</div>
+    <div style="overflow-x:auto"><canvas id="cycle-canvas" height="110" style="display:block"></canvas></div>
+    <div style="font-size:10px;color:var(--text-hint);margin-top:4px">Avg severity per cycle day · Red=period, Green=follicular, Amber=ovulation, Purple=luteal</div>
   </div>
 
-  <button class="save-btn" style="background:var(--blush);box-shadow:none;border:1px solid var(--blush);" onclick="runInsights()">✦ Analyse my patterns</button>
+  <div class="insights-tab-row">
+    <button class="insights-tab active" id="tab-week" onclick="switchTab('week')">Week<br>in review</button>
+    <button class="insights-tab" id="tab-alltime" onclick="switchTab('alltime')">All-time<br>patterns</button>
+    <button class="insights-tab" id="tab-flare" onclick="switchTab('flare')">Before<br>flares</button>
+  </div>
+
+  <div id="insights-content"><div class="empty-state">Log a few days of data,<br>then tap "Analyse" for AI insights</div></div>
+  <button class="save-btn" id="analyse-btn" style="background:var(--blush);box-shadow:none;border:1px solid var(--blush);" onclick="runInsights()">✦ Week in review</button>
   <div style="height:20px"></div>
 </div>
 
-<!-- ═══════════════════════════════════════
-     SCREEN: HISTORY
-═══════════════════════════════════════ -->
+<!-- HISTORY -->
 <div id="screen-history" class="screen">
   <div class="page-header">
     <div class="date-line">Your journal</div>
     <h1>History</h1>
     <div class="subtitle">All your logged days</div>
   </div>
-  <div id="history-list">
-    <div class="empty-state">No entries yet.<br>Start logging today!</div>
+
+  <div class="weekly-avg-strip" id="weekly-avg-strip" style="display:none">
+    <div>
+      <div class="weekly-avg-num" id="weekly-avg-num">—</div>
+      <div class="weekly-avg-lbl">This week's<br>avg severity</div>
+    </div>
+    <div style="flex:1;overflow:hidden">
+      <div class="sev-chart" id="weekly-sev-chart"></div>
+    </div>
   </div>
+
+  <div class="month-nav">
+    <button class="month-nav-btn" onclick="changeMonth(-1)">‹</button>
+    <span class="month-lbl" id="month-lbl"></span>
+    <button class="month-nav-btn" onclick="changeMonth(1)">›</button>
+  </div>
+  <div class="cal-grid" id="cal-dow"></div>
+  <div class="cal-grid" id="cal-grid" style="margin-top:3px"></div>
+  <div class="cal-detail" id="cal-detail"></div>
+
+  <div style="margin:16px 16px 4px;font-size:12px;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-soft)">All entries</div>
+  <div id="history-list"><div class="empty-state">No entries yet.<br>Start logging today!</div></div>
 </div>
 
-<!-- ═══════════════════════════════════════
-     SCREEN: SETTINGS
-═══════════════════════════════════════ -->
+<!-- SETTINGS -->
 <div id="screen-settings" class="screen">
   <div class="page-header">
     <div class="date-line">Personalise</div>
     <h1>Settings</h1>
   </div>
-
   <div class="settings-section">
-    <div class="settings-title">Treatment</div>
+    <div class="settings-title">Treatment plans</div>
     <div class="settings-row" onclick="openModal('modal-plan')">
-      <span class="settings-row-label">Current plan</span>
-      <span class="settings-row-value" id="settings-plan-value">Lifestyle & Diet</span>
+      <span class="settings-row-label">Edit plans</span>
+      <span class="settings-row-value" id="settings-plan-value">—</span>
     </div>
   </div>
-
+  <div class="settings-section">
+    <div class="settings-title">Cycle tracking</div>
+    <div class="settings-row" onclick="openModal('modal-cycle')">
+      <span class="settings-row-label">Period & cycle settings</span>
+      <span class="settings-row-value" id="settings-cycle-value">Not set</span>
+    </div>
+  </div>
   <div class="settings-section">
     <div class="settings-title">Medications</div>
     <div class="settings-row" onclick="openModal('modal-meds')">
-      <span class="settings-row-label">Edit medication list</span>
-      <span class="settings-row-value">→</span>
+      <span class="settings-row-label">Edit medication list</span><span class="settings-row-value">→</span>
     </div>
   </div>
-
   <div class="settings-section">
     <div class="settings-title">Exercise types</div>
     <div class="settings-row" onclick="openModal('modal-exercise')">
-      <span class="settings-row-label">Edit exercise types</span>
-      <span class="settings-row-value">→</span>
+      <span class="settings-row-label">Edit exercise types</span><span class="settings-row-value">→</span>
     </div>
   </div>
-
   <div class="settings-section">
     <div class="settings-title">Clothing options</div>
     <div class="settings-row" onclick="openModal('modal-clothes')">
-      <span class="settings-row-label">Edit clothing types</span>
-      <span class="settings-row-value">→</span>
+      <span class="settings-row-label">Edit clothing types</span><span class="settings-row-value">→</span>
     </div>
   </div>
-
   <div class="settings-section">
-    <div class="settings-title">Location (for weather)</div>
+    <div class="settings-title">Location (weather & air quality)</div>
     <div class="settings-row" onclick="openModal('modal-location')">
       <span class="settings-row-label">Set my location</span>
       <span class="settings-row-value" id="settings-location-value">Not set</span>
     </div>
   </div>
-
   <div class="settings-section">
     <div class="settings-title">Streak</div>
     <div class="insight-card">
@@ -483,113 +445,129 @@
       <div style="font-size:12px;color:var(--text-soft);margin-top:8px" id="streak-label">Keep logging daily!</div>
     </div>
   </div>
-
   <div class="settings-section">
     <div class="settings-title">Data</div>
     <div class="settings-row" onclick="exportData()">
-      <span class="settings-row-label">Export all data (JSON)</span>
-      <span class="settings-row-value">↓</span>
+      <span class="settings-row-label">Export backup (JSON)</span><span class="settings-row-value">↓</span>
     </div>
-    <div class="settings-row" style="border-top:none;" onclick="if(confirm('Clear all data? This cannot be undone.'))clearData()">
-      <span class="settings-row-label" style="color:var(--red)">Clear all data</span>
-      <span class="settings-row-value">✕</span>
+    <div class="settings-row" onclick="document.getElementById('import-input').click()">
+      <span class="settings-row-label">Import from backup (JSON)</span><span class="settings-row-value">↑</span>
     </div>
+    <div class="settings-row" onclick="if(confirm('Clear all data? This cannot be undone.'))clearData()">
+      <span class="settings-row-label" style="color:var(--red)">Clear all data</span><span class="settings-row-value">✕</span>
+    </div>
+    <input type="file" id="import-input" accept=".json,application/json" style="display:none" onchange="importData(this)">
   </div>
 </div>
 
-<!-- ═══════════════ BOTTOM NAV ═══════════════ -->
+<!-- NAV -->
 <nav class="bottom-nav">
-  <button class="nav-btn active" onclick="showScreen('log',this)">
-    <span class="nav-icon">✏️</span><span>Log</span>
-  </button>
-  <button class="nav-btn" onclick="showScreen('insights',this)">
-    <span class="nav-icon">✦</span><span>Insights</span>
-  </button>
-  <button class="nav-btn" onclick="showScreen('history',this);renderHistory()">
-    <span class="nav-icon">📅</span><span>History</span>
-  </button>
-  <button class="nav-btn" onclick="showScreen('settings',this);renderSettings()">
-    <span class="nav-icon">⚙️</span><span>Settings</span>
-  </button>
+  <button class="nav-btn active" onclick="showScreen('log',this)"><span class="nav-icon">✏️</span><span>Log</span></button>
+  <button class="nav-btn" onclick="showScreen('insights',this);renderInsightsScreen()"><span class="nav-icon">✦</span><span>Insights</span></button>
+  <button class="nav-btn" onclick="showScreen('history',this);renderHistory()"><span class="nav-icon">📅</span><span>History</span></button>
+  <button class="nav-btn" onclick="showScreen('settings',this);renderSettings()"><span class="nav-icon">⚙️</span><span>Settings</span></button>
 </nav>
 
-<!-- ═══════════════ MODALS ═══════════════ -->
-<!-- Plan modal -->
+<!-- MODALS -->
 <div class="modal-backdrop" id="modal-plan">
   <div class="modal">
     <div class="modal-handle"></div>
-    <h2>Treatment Plan</h2>
-    <div class="field-row">
-      <label class="field-label">Plan name</label>
-      <input type="text" id="plan-name-input" placeholder="e.g. Lifestyle & Diet Changes, TCM, Dupilumab…">
-    </div>
-    <div class="field-row">
-      <label class="field-label">Notes</label>
-      <textarea id="plan-notes-input" rows="3" placeholder="What does this plan involve?"></textarea>
+    <h2>Treatment plans</h2>
+    <p class="modal-note">Tick all plans you're currently following.</p>
+    <div id="plan-list"></div>
+    <div class="tag-input-row" style="margin-top:14px">
+      <input type="text" id="new-plan-input" placeholder="Add a new plan…" onkeydown="if(event.key==='Enter')addPlan()">
+      <button class="add-tag-btn" onclick="addPlan()">+</button>
     </div>
     <div class="modal-actions">
       <button class="modal-btn" onclick="closeModal('modal-plan')">Cancel</button>
-      <button class="modal-btn primary" onclick="savePlan()">Save plan</button>
+      <button class="modal-btn primary" onclick="savePlans()">Save</button>
     </div>
   </div>
 </div>
 
-<!-- Meds modal -->
-<div class="modal-backdrop" id="modal-meds">
+<div class="modal-backdrop" id="modal-cycle">
   <div class="modal">
     <div class="modal-handle"></div>
-    <h2>Medication list</h2>
+    <h2>Cycle settings</h2>
+    <p class="modal-note">Enter your details once and the app tracks your cycle phase automatically.</p>
+    <div class="field-row">
+      <label class="field-label">Date your last period started</label>
+      <input type="date" id="cycle-last-period">
+    </div>
+    <div class="inline-row">
+      <div class="field-row"><label class="field-label">Cycle length (days)</label><input type="number" id="cycle-length" placeholder="28" min="20" max="45"></div>
+      <div class="field-row"><label class="field-label">Period length (days)</label><input type="number" id="cycle-period-length" placeholder="5" min="1" max="10"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="closeModal('modal-cycle')">Cancel</button>
+      <button class="modal-btn primary" onclick="saveCycleSettings()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-cycle-edit">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2>Update period date</h2>
+    <p class="modal-note">If your period was late or irregular, set the actual start date here.</p>
+    <div class="field-row">
+      <label class="field-label">Actual period start date</label>
+      <input type="date" id="cycle-edit-date">
+    </div>
+    <div class="field-row">
+      <label class="field-label">Notes (optional)</label>
+      <input type="text" id="cycle-edit-notes" placeholder="e.g. 3 days late, spotting first…">
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="closeModal('modal-cycle-edit')">Cancel</button>
+      <button class="modal-btn primary" onclick="saveCycleEdit()">Update</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-meds">
+  <div class="modal">
+    <div class="modal-handle"></div><h2>Medication list</h2>
     <div class="tag-input-row">
       <input type="text" id="new-med-input" placeholder="Add medication…" onkeydown="if(event.key==='Enter')addTag('meds')">
       <button class="add-tag-btn" onclick="addTag('meds')">+</button>
     </div>
     <div id="meds-tag-list"></div>
-    <div class="modal-actions">
-      <button class="modal-btn primary" onclick="closeModal('modal-meds');renderMeds()">Done</button>
-    </div>
+    <div class="modal-actions"><button class="modal-btn primary" onclick="closeModal('modal-meds');renderMeds()">Done</button></div>
   </div>
 </div>
 
-<!-- Exercise modal -->
 <div class="modal-backdrop" id="modal-exercise">
   <div class="modal">
-    <div class="modal-handle"></div>
-    <h2>Exercise types</h2>
+    <div class="modal-handle"></div><h2>Exercise types</h2>
     <div class="tag-input-row">
       <input type="text" id="new-exercise-input" placeholder="Add exercise type…" onkeydown="if(event.key==='Enter')addTag('exercise')">
       <button class="add-tag-btn" onclick="addTag('exercise')">+</button>
     </div>
     <div id="exercise-tag-list"></div>
-    <div class="modal-actions">
-      <button class="modal-btn primary" onclick="closeModal('modal-exercise');renderExercise()">Done</button>
-    </div>
+    <div class="modal-actions"><button class="modal-btn primary" onclick="closeModal('modal-exercise');renderExercise()">Done</button></div>
   </div>
 </div>
 
-<!-- Clothes modal -->
 <div class="modal-backdrop" id="modal-clothes">
   <div class="modal">
-    <div class="modal-handle"></div>
-    <h2>Clothing types</h2>
-    <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">Prefix with ✓ for eczema-friendly, ✕ for non-friendly</p>
+    <div class="modal-handle"></div><h2>Clothing types</h2>
+    <p class="modal-note">Prefix with ✓ for eczema-friendly, ✕ for non-friendly</p>
     <div class="tag-input-row">
       <input type="text" id="new-clothes-input" placeholder="e.g. ✓ Cotton tee, ✕ Wool jumper…" onkeydown="if(event.key==='Enter')addTag('clothes')">
       <button class="add-tag-btn" onclick="addTag('clothes')">+</button>
     </div>
     <div id="clothes-tag-list"></div>
-    <div class="modal-actions">
-      <button class="modal-btn primary" onclick="closeModal('modal-clothes');renderClothes()">Done</button>
-    </div>
+    <div class="modal-actions"><button class="modal-btn primary" onclick="closeModal('modal-clothes');renderClothes()">Done</button></div>
   </div>
 </div>
 
-<!-- Location modal -->
 <div class="modal-backdrop" id="modal-location">
   <div class="modal">
-    <div class="modal-handle"></div>
-    <h2>Location</h2>
+    <div class="modal-handle"></div><h2>Location</h2>
     <div class="field-row">
-      <label class="field-label">City (for weather)</label>
+      <label class="field-label">City (for weather & air quality)</label>
       <input type="text" id="location-input" placeholder="e.g. London">
     </div>
     <div class="modal-actions">
@@ -599,441 +577,397 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="modal-photo">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <img class="photo-modal-img" id="modal-photo-img" src="" alt="Skin photo">
+    <div style="font-size:13px;color:var(--text-soft);margin-top:10px;text-align:center" id="modal-photo-date"></div>
+    <div class="modal-actions"><button class="modal-btn primary" onclick="closeModal('modal-photo')">Close</button></div>
+  </div>
+</div>
+
 <script>
-// ════════════════════════════════════════════════════════
-//  STATE & STORAGE
-// ════════════════════════════════════════════════════════
-const S = {
-  get: k => { try { return JSON.parse(localStorage.getItem('sj_' + k)); } catch(e) { return null; } },
-  set: (k, v) => localStorage.setItem('sj_' + k, JSON.stringify(v)),
-};
+const S={get:k=>{try{return JSON.parse(localStorage.getItem('sj_'+k));}catch(e){return null;}},set:(k,v)=>localStorage.setItem('sj_'+k,JSON.stringify(v))};
 
-let settings = S.get('settings') || {
-  plan: 'Lifestyle & Diet Changes',
-  planNotes: '',
-  location: '',
-  meds: ['Steroid cream', 'Moisturiser', 'Antihistamine', 'Probiotics'],
-  exercise: ['Walking', 'Yoga', 'Running', 'Cycling', 'Swimming', 'Gym', 'Rest day'],
-  clothes: ['✓ Cotton', '✓ Linen', '✓ Bamboo', '✕ Wool', '✕ Synthetic', '✕ Rough textures'],
-};
+let settings=S.get('settings')||{plans:['Lifestyle & Diet Changes'],activePlans:['Lifestyle & Diet Changes'],location:'',meds:['Steroid cream','Moisturiser','Antihistamine','Probiotics'],exercise:['Walking','Yoga','Running','Cycling','Swimming','Gym','Rest day'],clothes:['✓ Cotton','✓ Linen','✓ Bamboo','✕ Wool','✕ Synthetic','✕ Rough textures'],waterUnit:'ml',cycle:null};
+let entries=S.get('entries')||{};
+let photos=S.get('photos')||{};
+let todayKey=new Date().toISOString().split('T')[0];
+let currentTab='week';
+let calDate=new Date();
+let selectedDay=null;
 
-let entries = S.get('entries') || {};
-let todayKey = new Date().toISOString().split('T')[0];
-let waterCount = 0;
-
-// ════════════════════════════════════════════════════════
-//  INIT
-// ════════════════════════════════════════════════════════
-function init() {
-  const now = new Date();
-  document.getElementById('log-date-line').textContent = now.toLocaleDateString('en-GB', {
-    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-  });
-
-  renderMeds();
-  renderExercise();
-  renderClothes();
-  renderWater();
-  updatePlanBadge();
-  renderStreak();
-
-  // Pre-fill if today already has an entry
-  const todayEntry = entries[todayKey];
-  if (todayEntry) loadEntry(todayEntry);
+function init(){
+  document.getElementById('log-date-line').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  renderMeds();renderExercise();renderClothes();updatePlanBadge();renderCycleStrip();renderStreak();
+  setWaterUnit(settings.waterUnit||'ml',false);renderPhotoGrid();checkTriggerAlerts();
+  const e=entries[todayKey];if(e)loadEntry(e);
 }
 
-// ════════════════════════════════════════════════════════
-//  RENDER TICK GROUPS
-// ════════════════════════════════════════════════════════
-function renderMeds() {
-  const g = document.getElementById('meds-group');
-  g.innerHTML = settings.meds.map((m, i) => `
-    <label class="tick-item" id="med-tick-${i}" onclick="toggle(this)">
-      <div class="tick-dot"></div>${m}
-    </label>`).join('');
+// PLANS
+function updatePlanBadge(){const a=settings.activePlans||[];document.getElementById('plan-chips-display').innerHTML=a.length?a.map(p=>`<span class="plan-chip">🌿 ${p}</span>`).join(''):'<span style="font-size:13px;color:var(--text-hint);font-style:italic">No plan set — tap Edit</span>';}
+function renderPlanList(){document.getElementById('plan-list').innerHTML=settings.plans.map((p,i)=>{const on=(settings.activePlans||[]).includes(p);return`<div class="plan-list-item${on?' active-plan':''}"><span style="font-size:14px;flex:1">${p}</span><div style="display:flex;gap:8px;align-items:center"><div class="plan-check${on?' checked':''}" onclick="togglePlanActive(${i})">${on?'✓':''}</div><span class="remove-tag" onclick="removePlan(${i})" style="font-size:18px">×</span></div></div>`;}).join('');}
+function togglePlanActive(i){const p=settings.plans[i],idx=settings.activePlans.indexOf(p);if(idx>=0)settings.activePlans.splice(idx,1);else settings.activePlans.push(p);renderPlanList();}
+function addPlan(){const el=document.getElementById('new-plan-input'),v=el.value.trim();if(!v||settings.plans.includes(v))return;settings.plans.push(v);settings.activePlans.push(v);el.value='';renderPlanList();}
+function removePlan(i){const p=settings.plans[i];settings.plans.splice(i,1);settings.activePlans=settings.activePlans.filter(x=>x!==p);renderPlanList();}
+function savePlans(){S.set('settings',settings);updatePlanBadge();closeModal('modal-plan');}
+
+// WATER — numeric only
+function setWaterUnit(unit,save=true){
+  settings.waterUnit=unit;if(save)S.set('settings',settings);
+  ['ml','oz'].forEach(u=>document.getElementById('unit-btn-'+u)?.classList.toggle('active',u===unit));
+  const suf=document.getElementById('water-suffix'),lbl=document.getElementById('water-label'),inp=document.getElementById('water-input');
+  if(unit==='ml'){suf.textContent='ml';inp.step='50';lbl.textContent='Recommended: 2000 ml / 2.0 L per day';}
+  else{suf.textContent='fl oz';inp.step='4';lbl.textContent='Recommended: ~67 fl oz per day';}
+  updateWaterLabel();
+}
+function updateWaterLabel(){
+  const v=parseFloat(document.getElementById('water-input').value)||0;
+  const lbl=document.getElementById('water-label'),unit=settings.waterUnit||'ml';
+  if(unit==='ml'){const L=(v/1000).toFixed(1);lbl.textContent=v>0?`${v} ml = ${L} L`:'Recommended: 2000 ml / 2.0 L per day';}
+  else{const ml=Math.round(v*29.574);lbl.textContent=v>0?`${v} fl oz = ${ml} ml`:'Recommended: ~67 fl oz per day';}
+}
+function getWaterMl(){const v=parseFloat(document.getElementById('water-input').value)||0;return settings.waterUnit==='oz'?Math.round(v*29.574):v;}
+
+// PHOTOS
+function handlePhotoAdd(input){const file=input.files[0];if(!file)return;const reader=new FileReader();reader.onload=e=>{if(!photos[todayKey])photos[todayKey]=[];photos[todayKey].push({dataUrl:e.target.result,ts:Date.now()});try{S.set('photos',photos);}catch(err){alert('Storage full — export your data to free space.');}renderPhotoGrid();};reader.readAsDataURL(file);input.value='';}
+function renderPhotoGrid(k){k=k||todayKey;const grid=document.getElementById('photo-grid');if(!grid)return;const p=photos[k]||[];grid.innerHTML=p.map((ph,i)=>`<div class="photo-thumb-wrap"><img class="photo-thumb" src="${ph.dataUrl}" onclick="viewPhoto('${k}',${i})"><button class="photo-remove" onclick="removePhoto('${k}',${i})">×</button></div>`).join('')+`<div class="photo-add-btn" onclick="document.getElementById('photo-input').click()"><span class="photo-add-icon">📷</span>Add photo</div>`;}
+function removePhoto(k,i){if(!photos[k])return;photos[k].splice(i,1);S.set('photos',photos);renderPhotoGrid(k);}
+function viewPhoto(k,i){const p=photos[k]?.[i];if(!p)return;document.getElementById('modal-photo-img').src=p.dataUrl;document.getElementById('modal-photo-date').textContent=new Date(k+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});openModal('modal-photo');}
+
+// CYCLE
+function getCycleData(forDate){
+  const cyc=settings.cycle;if(!cyc?.lastPeriod)return null;
+  let lpd=cyc.lastPeriod;
+  if(cyc.edits?.length){const v=cyc.edits.filter(e=>e.date<=forDate).sort((a,b)=>b.date.localeCompare(a.date));if(v.length)lpd=v[0].date;}
+  const cl=cyc.cycleLength||28,pl=cyc.periodLength||5,ov=Math.round(cl/2)-1;
+  const diff=Math.round((new Date(forDate+'T12:00:00')-new Date(lpd+'T12:00:00'))/86400000);
+  const day=diff-(Math.floor(Math.max(0,diff)/cl)*cl)+1;
+  let phase=day<=0?'before':day<=pl?'period':day<=ov-1?'follicular':day<=ov+1?'ovulation':'luteal';
+  return{dayInCycle:Math.max(1,day),phase,cycleLength:cl,periodLength:pl,ovDay:ov,nextPeriodOffset:cl-day+1};
+}
+function renderCycleStrip(){
+  const strip=document.getElementById('cycle-strip');
+  if(!settings.cycle?.lastPeriod){strip.style.display='none';return;}
+  const d=getCycleData(todayKey);if(!d){strip.style.display='none';return;}
+  strip.style.display='block';
+  document.getElementById('cycle-strip-day').textContent='Day '+d.dayInCycle;
+  const pb=document.getElementById('cycle-strip-phase');
+  const pl={period:'🔴 Period',follicular:'🌱 Follicular',ovulation:'🌟 Ovulation',luteal:'🌙 Luteal'};
+  pb.textContent=pl[d.phase]||d.phase;pb.className='cycle-phase-badge '+d.phase;
+  document.getElementById('cycle-strip-detail').textContent=d.phase==='period'?`${d.periodLength-d.dayInCycle+1} days remaining`:`Next period in ~${d.nextPeriodOffset} days`;
+  const today=new Date(todayKey+'T12:00:00'),cyc=settings.cycle;
+  let sd=new Date(cyc.lastPeriod+'T12:00:00');
+  while(true){const nx=new Date(sd);nx.setDate(nx.getDate()+d.cycleLength);if(nx>today)break;sd=nx;}
+  let html='';
+  for(let i=0;i<d.cycleLength;i++){const dt=new Date(sd);dt.setDate(dt.getDate()+i);const k=dt.toISOString().split('T')[0];const dd=getCycleData(k);html+=`<div class="cmc-day${dd?' '+dd.phase:''}${dt>today?' future':''}${k===todayKey?' today':''}" title="Day ${i+1}">${i+1}</div>`;}
+  document.getElementById('cycle-mini-cal').innerHTML=html;
+}
+function saveCycleSettings(){const lp=document.getElementById('cycle-last-period').value;if(!lp){alert('Please enter the date your last period started.');return;}settings.cycle={lastPeriod:lp,cycleLength:parseInt(document.getElementById('cycle-length').value)||28,periodLength:parseInt(document.getElementById('cycle-period-length').value)||5,edits:settings.cycle?.edits||[]};S.set('settings',settings);closeModal('modal-cycle');renderCycleStrip();}
+function saveCycleEdit(){const date=document.getElementById('cycle-edit-date').value;if(!date)return;if(!settings.cycle){alert('Set up cycle tracking in Settings first.');return;}settings.cycle.edits=settings.cycle.edits||[];settings.cycle.edits.push({date,notes:document.getElementById('cycle-edit-notes').value,ts:Date.now()});S.set('settings',settings);closeModal('modal-cycle-edit');renderCycleStrip();}
+
+// TICKS & SEVERITY
+function renderMeds(){document.getElementById('meds-group').innerHTML=settings.meds.map(m=>`<label class="tick-item" onclick="toggle(this)"><div class="tick-dot"></div>${m}</label>`).join('');}
+function renderExercise(){document.getElementById('exercise-group').innerHTML=settings.exercise.map(e=>`<label class="tick-item" onclick="toggle(this)"><div class="tick-dot"></div>${e}</label>`).join('');}
+function renderClothes(){document.getElementById('clothes-group').innerHTML=settings.clothes.map(c=>`<label class="tick-item" onclick="toggle(this)"><div class="tick-dot"></div>${c}</label>`).join('');}
+function toggle(el){el.classList.toggle('checked');}
+function updateSeverity(el){const v=parseInt(el.value),pct=v*10;el.style.background=`linear-gradient(to right,var(--sage) 0%,var(--sage) ${pct}%,var(--border) ${pct}%)`;const b=document.getElementById('severity-badge');b.textContent=v;if(v<=3){b.style.background='var(--sage-pale)';b.style.color='var(--sage)';}else if(v<=6){b.style.background='var(--amber-light)';b.style.color='var(--amber)';}else{b.style.background='var(--red-light)';b.style.color='var(--red)';}}
+
+// WEATHER + AIR QUALITY
+async function fetchWeather(){
+  if(!settings.location){openModal('modal-location');return;}
+  document.getElementById('wx-detail').textContent='Fetching…';
+  document.getElementById('wx-aqi').innerHTML='';
+  try{
+    const geo=await(await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(settings.location)}&count=1&format=json`)).json();
+    if(!geo.results?.length){document.getElementById('wx-detail').textContent='Location not found';return;}
+    const{latitude,longitude}=geo.results[0];
+    const wx=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`)).json();
+    const c=wx.current;
+    const icons={0:'☀️',1:'🌤',2:'⛅️',3:'☁️',45:'🌫',51:'🌦',61:'🌧',71:'🌨',80:'🌦',95:'⛈'};
+    const icon=icons[Object.keys(icons).reverse().find(k=>parseInt(k)<=c.weather_code)]||'🌡';
+    document.getElementById('wx-icon').textContent=icon;
+    document.getElementById('wx-temp').textContent=`${Math.round(c.temperature_2m)}°C`;
+    document.getElementById('wx-detail').textContent=`Humidity: ${c.relative_humidity_2m}% · Wind: ${Math.round(c.wind_speed_10m)} km/h`;
+
+    // Air quality — Open-Meteo (free, no key)
+    let aqiData={};
+    try{
+      const aq=await(await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=european_aqi,pm2_5,pollen_grasses_risk,pollen_trees_risk`)).json();
+      aqiData=aq.current||{};
+    }catch(e){}
+    let aqiHtml='';
+    if(aqiData.european_aqi!=null){const aqi=aqiData.european_aqi;const cl=aqi<=50?'aqi-good':aqi<=100?'aqi-fair':'aqi-poor';const lbl=aqi<=50?'Good air':aqi<=100?'Moderate':'Poor air';aqiHtml+=`<span class="aqi-badge ${cl}">💨 ${lbl} (${aqi})</span>`;}
+    if(aqiData.pollen_grasses_risk!=null){const pr=aqiData.pollen_grasses_risk;const cl=pr<=1?'aqi-good':pr<=2?'aqi-fair':'aqi-poor';const lbl=['Low','Moderate','High','Very high'][Math.min(pr,3)];aqiHtml+=`<span class="aqi-badge ${cl}">🌾 ${lbl}</span>`;}
+    if(aqiData.pollen_trees_risk!=null){const tr=aqiData.pollen_trees_risk;const cl=tr<=1?'aqi-good':tr<=2?'aqi-fair':'aqi-poor';const lbl=['Low','Moderate','High','Very high'][Math.min(tr,3)];aqiHtml+=`<span class="aqi-badge ${cl}">🌳 ${lbl}</span>`;}
+    document.getElementById('wx-aqi').innerHTML=aqiHtml;
+
+    entries[todayKey]=entries[todayKey]||{};
+    entries[todayKey].weather={temp:Math.round(c.temperature_2m),humidity:c.relative_humidity_2m,wind:Math.round(c.wind_speed_10m),icon,aqi:aqiData.european_aqi,pollenGrass:aqiData.pollen_grasses_risk,pollenTree:aqiData.pollen_trees_risk};
+    S.set('entries',entries);
+  }catch(e){document.getElementById('wx-detail').textContent='Could not fetch — try again';}
 }
 
-function renderExercise() {
-  const g = document.getElementById('exercise-group');
-  g.innerHTML = settings.exercise.map((e, i) => `
-    <label class="tick-item" id="ex-tick-${i}" onclick="toggle(this)">
-      <div class="tick-dot"></div>${e}
-    </label>`).join('');
+// TRIGGER ALERTS
+function checkTriggerAlerts(){
+  const alertEl=document.getElementById('trigger-alert');
+  const keys=Object.keys(entries).sort();
+  if(keys.length<2){alertEl.style.display='none';return;}
+  // Get yesterday
+  const yd=new Date();yd.setDate(yd.getDate()-1);const yKey=yd.toISOString().split('T')[0];
+  const eYest=entries[yKey];
+  if(!eYest){alertEl.style.display='none';return;}
+  const sevYest=eYest.severity||0;
+  const priorKeys=keys.filter(k=>k<yKey);
+  if(!priorKeys.length){alertEl.style.display='none';return;}
+  const ePrior=entries[priorKeys[priorKeys.length-1]];
+  const sevPrior=ePrior.severity||0;
+  if(sevYest<sevPrior+2){alertEl.style.display='none';return;}
+  // Find new foods/clothes
+  const priorFoods=new Set((ePrior.food||'').toLowerCase().split(/[\s,;]+/).filter(w=>w.length>3));
+  const newFoods=(eYest.food||'').toLowerCase().split(/[\s,;]+/).filter(w=>w.length>3&&!priorFoods.has(w));
+  const priorClothes=new Set(ePrior.clothes||[]);
+  const newClothes=(eYest.clothes||[]).filter(c=>!priorClothes.has(c));
+  const triggers=[];
+  if(newFoods.length)triggers.push(`new food (${newFoods.slice(0,3).join(', ')})`);
+  if(newClothes.length)triggers.push(`new clothing (${newClothes.slice(0,2).join(', ')})`);
+  if(triggers.length){
+    document.getElementById('trigger-alert-body').textContent=`Yesterday your skin was ${sevYest}/10 vs ${sevPrior}/10 the day before. You also had: ${triggers.join(' and ')}. Worth noting!`;
+    alertEl.style.display='flex';
+  }else{alertEl.style.display='none';}
 }
 
-function renderClothes() {
-  const g = document.getElementById('clothes-group');
-  g.innerHTML = settings.clothes.map((c, i) => `
-    <label class="tick-item" id="cl-tick-${i}" onclick="toggle(this)">
-      <div class="tick-dot"></div>${c}
-    </label>`).join('');
+// SAVE / LOAD
+function saveEntry(){
+  const cd=getCycleData(todayKey);
+  const waterMl=getWaterMl();
+  const entry={date:todayKey,daySummary:document.getElementById('log-day-summary').value,food:document.getElementById('log-food').value,exercise:[...document.querySelectorAll('#exercise-group .tick-item.checked')].map(el=>el.textContent.trim()),waterMl,waterUnit:settings.waterUnit,clothes:[...document.querySelectorAll('#clothes-group .tick-item.checked')].map(el=>el.textContent.trim()),sleep:parseFloat(document.getElementById('log-sleep').value)||null,steps:parseInt(document.getElementById('log-steps').value)||null,cycleDay:cd?cd.dayInCycle:null,cyclePhase:cd?cd.phase:null,skin:document.getElementById('log-skin').value,severity:parseInt(document.getElementById('log-severity').value),meds:[...document.querySelectorAll('#meds-group .tick-item.checked')].map(el=>el.textContent.trim()),plans:[...(settings.activePlans||[])],weather:entries[todayKey]?.weather||null,hasPhotos:(photos[todayKey]||[]).length>0,ts:Date.now()};
+  entries[todayKey]=entry;S.set('entries',entries);renderStreak();
+  const btn=document.querySelector('#screen-log .save-btn');btn.textContent='✓ Saved!';btn.style.background='var(--text-mid)';setTimeout(()=>{btn.textContent='Save today\'s entry ✓';btn.style.background='';},1600);
+}
+function loadEntry(e){
+  if(e.daySummary)document.getElementById('log-day-summary').value=e.daySummary;
+  if(e.food)document.getElementById('log-food').value=e.food;
+  if(e.skin)document.getElementById('log-skin').value=e.skin;
+  if(e.severity!==undefined){const s=document.getElementById('log-severity');s.value=e.severity;updateSeverity(s);}
+  if(e.sleep)document.getElementById('log-sleep').value=e.sleep;
+  if(e.steps)document.getElementById('log-steps').value=e.steps;
+  if(e.waterMl){const inp=document.getElementById('water-input');inp.value=settings.waterUnit==='oz'?Math.round(e.waterMl/29.574):e.waterMl;updateWaterLabel();}
 }
 
-function toggle(el) {
-  el.classList.toggle('checked');
-}
+// HISTORY — weekly avg + month calendar + list
+function renderHistory(){renderWeeklyAvg();renderMonthCal();renderHistoryList();}
 
-// ════════════════════════════════════════════════════════
-//  WATER
-// ════════════════════════════════════════════════════════
-function renderWater() {
-  const c = document.getElementById('water-cups');
-  c.innerHTML = Array.from({length: 8}, (_, i) => `
-    <div class="water-cup${i < waterCount ? ' filled' : ''}" onclick="setWater(${i+1})">💧</div>
-  `).join('');
-  document.getElementById('water-label').textContent = `${waterCount} of 8 glasses`;
-}
-
-function setWater(n) {
-  waterCount = waterCount === n ? n - 1 : n;
-  renderWater();
-}
-
-// ════════════════════════════════════════════════════════
-//  SEVERITY
-// ════════════════════════════════════════════════════════
-function updateSeverity(el) {
-  const v = parseInt(el.value);
-  const pct = v * 10;
-  el.style.background = `linear-gradient(to right, var(--sage) 0%, var(--sage) ${pct}%, var(--border) ${pct}%)`;
-  const badge = document.getElementById('severity-badge');
-  badge.textContent = v;
-  if (v <= 3) { badge.style.background = 'var(--sage-pale)'; badge.style.color = 'var(--sage)'; }
-  else if (v <= 6) { badge.style.background = 'var(--amber-light)'; badge.style.color = 'var(--amber)'; }
-  else { badge.style.background = 'var(--red-light)'; badge.style.color = 'var(--red)'; }
-}
-
-// ════════════════════════════════════════════════════════
-//  WEATHER (Open-Meteo - free, no API key)
-// ════════════════════════════════════════════════════════
-async function fetchWeather() {
-  const loc = settings.location;
-  if (!loc) { openModal('modal-location'); return; }
-  document.getElementById('wx-detail').textContent = 'Fetching…';
-  try {
-    // Geocode
-    const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(loc)}&count=1&format=json`);
-    const geoData = await geoRes.json();
-    if (!geoData.results?.length) { document.getElementById('wx-detail').textContent = 'Location not found'; return; }
-    const { latitude, longitude } = geoData.results[0];
-
-    // Weather
-    const wxRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`);
-    const wx = await wxRes.json();
-    const c = wx.current;
-    const icons = { 0:'☀️', 1:'🌤', 2:'⛅️', 3:'☁️', 45:'🌫', 48:'🌫', 51:'🌦', 61:'🌧', 71:'🌨', 80:'🌦', 95:'⛈' };
-    const code = c.weather_code;
-    const icon = icons[Object.keys(icons).find(k => parseInt(k) <= code) || 0] || '🌡';
-    document.getElementById('wx-icon').textContent = icon;
-    document.getElementById('wx-temp').textContent = `${Math.round(c.temperature_2m)}°C`;
-    document.getElementById('wx-detail').textContent = `Humidity: ${c.relative_humidity_2m}% · Wind: ${Math.round(c.wind_speed_10m)} km/h`;
-
-    // Store for today's entry
-    entries[todayKey] = entries[todayKey] || {};
-    entries[todayKey].weather = { temp: Math.round(c.temperature_2m), humidity: c.relative_humidity_2m, wind: Math.round(c.wind_speed_10m), icon };
-    S.set('entries', entries);
-  } catch(e) {
-    document.getElementById('wx-detail').textContent = 'Could not fetch — try again';
-  }
-}
-
-// ════════════════════════════════════════════════════════
-//  SAVE ENTRY
-// ════════════════════════════════════════════════════════
-function saveEntry() {
-  const checkedMeds = [...document.querySelectorAll('#meds-group .tick-item.checked')].map(el => el.textContent.trim());
-  const checkedEx = [...document.querySelectorAll('#exercise-group .tick-item.checked')].map(el => el.textContent.trim());
-  const checkedCl = [...document.querySelectorAll('#clothes-group .tick-item.checked')].map(el => el.textContent.trim());
-
-  const entry = {
-    date: todayKey,
-    daySummary: document.getElementById('log-day-summary').value,
-    food: document.getElementById('log-food').value,
-    exercise: checkedEx,
-    water: waterCount,
-    clothes: checkedCl,
-    sleep: parseFloat(document.getElementById('log-sleep').value) || null,
-    steps: parseInt(document.getElementById('log-steps').value) || null,
-    cycle: document.getElementById('log-cycle').value,
-    cycleDay: parseInt(document.getElementById('log-cycle-day').value) || null,
-    skin: document.getElementById('log-skin').value,
-    severity: parseInt(document.getElementById('log-severity').value),
-    meds: checkedMeds,
-    plan: settings.plan,
-    weather: entries[todayKey]?.weather || null,
-    ts: Date.now(),
-  };
-
-  entries[todayKey] = entry;
-  S.set('entries', entries);
-  renderStreak();
-
-  // Feedback
-  const btn = document.querySelector('.save-btn');
-  btn.textContent = '✓ Saved!';
-  btn.style.background = 'var(--text-mid)';
-  setTimeout(() => { btn.textContent = 'Save today\'s entry ✓'; btn.style.background = ''; }, 1600);
-}
-
-function loadEntry(e) {
-  if (e.daySummary) document.getElementById('log-day-summary').value = e.daySummary;
-  if (e.food) document.getElementById('log-food').value = e.food;
-  if (e.skin) document.getElementById('log-skin').value = e.skin;
-  if (e.severity) { const s = document.getElementById('log-severity'); s.value = e.severity; updateSeverity(s); }
-  if (e.sleep) document.getElementById('log-sleep').value = e.sleep;
-  if (e.steps) document.getElementById('log-steps').value = e.steps;
-  if (e.cycle) document.getElementById('log-cycle').value = e.cycle;
-  if (e.cycleDay) document.getElementById('log-cycle-day').value = e.cycleDay;
-  if (e.water) { waterCount = e.water; renderWater(); }
-}
-
-// ════════════════════════════════════════════════════════
-//  HISTORY
-// ════════════════════════════════════════════════════════
-function renderHistory() {
-  const list = document.getElementById('history-list');
-  const days = Object.keys(entries).sort().reverse();
-  if (!days.length) { list.innerHTML = '<div class="empty-state">No entries yet.<br>Start logging today!</div>'; return; }
-
-  list.innerHTML = days.map(k => {
-    const e = entries[k];
-    const d = new Date(k + 'T12:00:00');
-    const label = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-    const sev = e.severity || 0;
-    const sevClass = sev <= 3 ? 'good' : sev <= 6 ? 'mild' : 'bad';
-    const sevLabel = sev <= 3 ? 'Calm' : sev <= 6 ? 'Mild' : 'Flare';
-    return `
-      <div class="history-day">
-        <div class="history-day-header" onclick="toggleHistory(this)">
-          <div>
-            <div class="history-date">${label}</div>
-            ${e.plan ? `<div style="font-size:11px;color:var(--text-hint);margin-top:2px">${e.plan}</div>` : ''}
-          </div>
-          <div class="history-tags">
-            <span class="htag ${sevClass}">${sevLabel} (${sev}/10)</span>
-            ${e.weather ? `<span class="htag good">${e.weather.icon} ${e.weather.temp}°C</span>` : ''}
-          </div>
-        </div>
-        <div class="history-detail" id="hd-${k}">
-          ${e.skin ? `<strong>Skin:</strong> ${e.skin}<br>` : ''}
-          ${e.daySummary ? `<strong>Day:</strong> ${e.daySummary}<br>` : ''}
-          ${e.food ? `<strong>Food:</strong> ${e.food}<br>` : ''}
-          ${e.meds?.length ? `<strong>Meds:</strong> ${e.meds.join(', ')}<br>` : ''}
-          ${e.clothes?.length ? `<strong>Wore:</strong> ${e.clothes.join(', ')}<br>` : ''}
-          ${e.exercise?.length ? `<strong>Exercise:</strong> ${e.exercise.join(', ')}<br>` : ''}
-          ${e.water ? `<strong>Water:</strong> ${e.water} glasses<br>` : ''}
-          ${e.sleep ? `<strong>Sleep:</strong> ${e.sleep}h` : ''}${e.steps ? ` · <strong>Steps:</strong> ${e.steps.toLocaleString()}` : ''}
-          ${e.weather ? `<br><strong>Weather:</strong> ${e.weather.temp}°C, ${e.weather.humidity}% humidity` : ''}
-        </div>
-      </div>`;
+function renderWeeklyAvg(){
+  const strip=document.getElementById('weekly-avg-strip');
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d.toISOString().split('T')[0]);}
+  const logged=days.map(k=>entries[k]).filter(Boolean);
+  if(!logged.length){strip.style.display='none';return;}
+  strip.style.display='flex';
+  const avg=(logged.reduce((s,e)=>s+(e.severity||0),0)/logged.length).toFixed(1);
+  const n=document.getElementById('weekly-avg-num');n.textContent=avg;
+  n.style.color=avg<=3?'var(--sage)':avg<=6?'var(--amber)':'var(--red)';
+  document.getElementById('weekly-sev-chart').innerHTML=days.map(k=>{
+    const e=entries[k];const sev=e?e.severity||0:null;
+    const d=new Date(k+'T12:00:00');const lbl=d.toLocaleDateString('en-GB',{weekday:'short'}).charAt(0);
+    if(sev===null)return`<div class="sev-bar-col"><div class="sev-bar" style="height:4px;background:var(--border)"></div><div class="sev-bar-lbl">${lbl}</div></div>`;
+    const h=Math.max(6,sev*7);const col=sev<=3?'var(--sage)':sev<=6?'var(--amber)':'var(--red)';
+    return`<div class="sev-bar-col"><div class="sev-bar" style="height:${h}px;background:${col}"></div><div class="sev-bar-lbl">${lbl}<br>${sev}</div></div>`;
   }).join('');
 }
 
-function toggleHistory(header) {
-  const key = header.parentElement.querySelector('.history-detail').id.replace('hd-', '');
-  const detail = document.getElementById('hd-' + key);
-  detail.classList.toggle('open');
+function renderMonthCal(){
+  const y=calDate.getFullYear(),m=calDate.getMonth();
+  document.getElementById('month-lbl').textContent=new Date(y,m,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  document.getElementById('cal-dow').innerHTML=['M','T','W','T','F','S','S'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
+  const first=new Date(y,m,1),last=new Date(y,m+1,0);
+  let startDow=(first.getDay()+6)%7;
+  let cells='';
+  for(let i=0;i<startDow;i++){const prev=new Date(y,m,1-startDow+i);cells+=`<div class="cal-day other-month">${prev.getDate()}</div>`;}
+  const todayStr=new Date().toISOString().split('T')[0];
+  for(let d=1;d<=last.getDate();d++){
+    const k=new Date(y,m,d).toISOString().split('T')[0];
+    const e=entries[k];const sev=e?e.severity||0:null;
+    const sc=sev!=null?(sev<=3?'sev-good':sev<=6?'sev-mild':'sev-bad'):'';
+    const isToday=k===todayStr,isSel=k===selectedDay;
+    cells+=`<div class="cal-day ${sc}${isToday?' today-ring':''}${isSel?' selected-day':''}" onclick="selectCalDay('${k}')">${d}</div>`;
+  }
+  document.getElementById('cal-grid').innerHTML=cells;
+  if(selectedDay)showCalDetail(selectedDay);
+}
+function selectCalDay(k){selectedDay=(selectedDay===k)?null:k;renderMonthCal();if(!selectedDay){document.getElementById('cal-detail').classList.remove('open');return;}showCalDetail(k);}
+function showCalDetail(k){
+  const e=entries[k];const det=document.getElementById('cal-detail');
+  if(!e){det.innerHTML='<em style="color:var(--text-hint)">No entry for this day</em>';det.classList.add('open');return;}
+  const d=new Date(k+'T12:00:00');
+  det.innerHTML=`<strong>${d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}</strong> · Severity <strong>${e.severity||0}/10</strong><br>
+    ${e.skin?`Skin: ${e.skin}<br>`:''}${e.food?`Food: ${e.food}<br>`:''}${e.meds?.length?`Meds: ${e.meds.join(', ')}<br>`:''}${e.weather?`${e.weather.icon} ${e.weather.temp}°C, ${e.weather.humidity}% humidity${e.weather.aqi!=null?`, AQI ${e.weather.aqi}`:''}`:''}`;
+  det.classList.add('open');
+}
+function changeMonth(dir){calDate=new Date(calDate.getFullYear(),calDate.getMonth()+dir,1);selectedDay=null;renderMonthCal();document.getElementById('cal-detail').classList.remove('open');}
+
+function renderHistoryList(){
+  const list=document.getElementById('history-list');
+  const days=Object.keys(entries).sort().reverse();
+  if(!days.length){list.innerHTML='<div class="empty-state">No entries yet.<br>Start logging today!</div>';return;}
+  list.innerHTML=days.map(k=>{
+    const e=entries[k],d=new Date(k+'T12:00:00');
+    const lbl=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+    const sev=e.severity||0,sc=sev<=3?'good':sev<=6?'mild':'bad';
+    const dp=photos[k]||[];const ws=e.waterMl?`${e.waterMl} ml`:null;
+    return`<div class="history-day"><div class="history-day-header" onclick="toggleHistory(this)">
+      <div><div class="history-date">${lbl}</div>${e.plans?.length?`<div style="font-size:11px;color:var(--text-hint);margin-top:2px">${e.plans.join(' · ')}</div>`:''}</div>
+      <div class="history-tags"><span class="htag ${sc}">${sev<=3?'Calm':sev<=6?'Mild':'Flare'} (${sev}/10)</span>${e.cyclePhase?`<span class="htag mild">Day ${e.cycleDay}</span>`:''}${e.weather?`<span class="htag good">${e.weather.icon} ${e.weather.temp}°C</span>`:''}${dp.length?`<span class="htag good">📷 ${dp.length}</span>`:''}</div>
+    </div>
+    <div class="history-detail" id="hd-${k}">
+      ${e.skin?`<strong>Skin:</strong> ${e.skin}<br>`:''}${e.daySummary?`<strong>Day:</strong> ${e.daySummary}<br>`:''}${e.food?`<strong>Food:</strong> ${e.food}<br>`:''}${e.meds?.length?`<strong>Meds:</strong> ${e.meds.join(', ')}<br>`:''}${e.clothes?.length?`<strong>Wore:</strong> ${e.clothes.join(', ')}<br>`:''}${e.exercise?.length?`<strong>Exercise:</strong> ${e.exercise.join(', ')}<br>`:''}${ws?`<strong>Water:</strong> ${ws}<br>`:''}${e.sleep?`<strong>Sleep:</strong> ${e.sleep}h`:''}${e.steps?` · <strong>Steps:</strong> ${e.steps.toLocaleString()}`:''}${e.cyclePhase?`<br><strong>Cycle:</strong> Day ${e.cycleDay} (${e.cyclePhase})`:''}${e.weather?`<br><strong>Weather:</strong> ${e.weather.temp}°C, ${e.weather.humidity}% humidity${e.weather.aqi!=null?`, AQI ${e.weather.aqi}`:''}`:''}
+      ${dp.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${dp.map((p,i)=>`<img style="width:60px;height:60px;border-radius:8px;object-fit:cover;border:1px solid var(--border)" src="${p.dataUrl}" onclick="viewPhoto('${k}',${i})">`).join('')}</div>`:''}
+    </div></div>`;
+  }).join('');
+}
+function toggleHistory(h){h.parentElement.querySelector('.history-detail').classList.toggle('open');}
+
+// INSIGHTS — cycle chart + tab switching
+function renderInsightsScreen(){
+  if(!settings.cycle?.lastPeriod){document.getElementById('cycle-sev-card').style.display='none';return;}
+  const cl=settings.cycle.cycleLength||28;
+  const buckets=Array.from({length:cl},()=>[]);
+  Object.values(entries).forEach(e=>{if(e.cycleDay!=null&&e.severity!=null)buckets[Math.min(e.cycleDay-1,cl-1)].push(e.severity);});
+  const avgs=buckets.map(b=>b.length?b.reduce((s,v)=>s+v,0)/b.length:null);
+  if(!avgs.some(v=>v!=null)){document.getElementById('cycle-sev-card').style.display='none';return;}
+  document.getElementById('cycle-sev-card').style.display='block';
+  const canvas=document.getElementById('cycle-canvas');
+  const W=Math.min(370,window.innerWidth-60),H=110;
+  canvas.width=W;canvas.height=H;canvas.style.width=W+'px';
+  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,W,H);
+  const bw=W/cl;
+  const pl=settings.cycle.periodLength||5,ov=Math.round(cl/2)-1;
+  // Phase background bands
+  const bands=[{s:0,e:pl,col:'#F5DDD822'},{s:pl,e:ov-1,col:'#EEF5EE22'},{s:ov-1,e:ov+2,col:'#F5E8C822'},{s:ov+2,e:cl,col:'#EDE6F522'}];
+  bands.forEach(b=>{ctx.fillStyle=b.col;ctx.fillRect(b.s*bw,0,(b.e-b.s)*bw,H-14);});
+  avgs.forEach((avg,i)=>{
+    if(avg==null)return;
+    const bh=(avg/10)*(H-20);
+    const col=avg<=3?'#8BAF8B':avg<=6?'#D4A853':'#C47070';
+    ctx.fillStyle=col+'88';ctx.fillRect(i*bw+1,H-14-bh,bw-2,bh);
+    ctx.fillStyle=col;ctx.fillRect(i*bw+1,H-14-bh,bw-2,2);
+  });
+  ctx.fillStyle='#B5BDA5';ctx.font='9px sans-serif';ctx.textAlign='center';
+  for(let i=0;i<cl;i+=7)ctx.fillText(i+1,(i+0.5)*bw,H-2);
 }
 
-// ════════════════════════════════════════════════════════
-//  AI INSIGHTS
-// ════════════════════════════════════════════════════════
-async function runInsights() {
-  const days = Object.values(entries).sort((a,b) => a.date > b.date ? 1 : -1);
-  if (days.length < 2) {
-    document.getElementById('insights-content').innerHTML = '<div class="empty-state">Log at least 2 days to see patterns</div>';
-    return;
+function switchTab(tab){
+  currentTab=tab;
+  ['week','alltime','flare'].forEach(t=>document.getElementById('tab-'+t)?.classList.toggle('active',t===tab));
+  const lbl={week:'✦ Week in review',alltime:'✦ All-time patterns',flare:'✦ Before flares'};
+  document.getElementById('analyse-btn').textContent=lbl[tab];
+}
+
+async function runInsights(){
+  const allDays=Object.values(entries).sort((a,b)=>a.date>b.date?1:-1);
+  const content=document.getElementById('insights-content');
+  let days=allDays;
+
+  if(currentTab==='week'){
+    const cut=new Date();cut.setDate(cut.getDate()-7);const cKey=cut.toISOString().split('T')[0];
+    days=allDays.filter(e=>e.date>=cKey);
+    if(days.length<2){content.innerHTML='<div class="empty-state">Log at least 2 days this week<br>to get a weekly review</div>';return;}
+  } else if(currentTab==='flare'){
+    const flareDays=allDays.filter(e=>(e.severity||0)>=7);
+    if(!flareDays.length){content.innerHTML='<div class="empty-state">No flare days yet (severity 7+).<br>Keep logging and check back!</div>';return;}
+    const flareKeys=new Set();
+    flareDays.forEach(flare=>{const fd=new Date(flare.date+'T12:00:00');for(let i=0;i<=14;i++){const d=new Date(fd);d.setDate(d.getDate()-i);flareKeys.add(d.toISOString().split('T')[0]);}});
+    days=allDays.filter(e=>flareKeys.has(e.date));
+    if(days.length<3){content.innerHTML='<div class="empty-state">Not enough data around flare days yet.</div>';return;}
+  } else {
+    if(allDays.length<2){content.innerHTML='<div class="empty-state">Log at least 2 days to see patterns</div>';return;}
   }
 
-  const content = document.getElementById('insights-content');
-  content.innerHTML = `<div class="ai-thinking"><div class="dot-pulse"><span></span><span></span><span></span></div> Analysing your patterns…</div>`;
+  content.innerHTML=`<div class="ai-thinking"><div class="dot-pulse"><span></span><span></span><span></span></div> Analysing your patterns…</div>`;
 
-  const summary = days.map(e => {
-    const parts = [];
-    parts.push(`Date: ${e.date}`);
-    if (e.severity !== undefined) parts.push(`Skin severity: ${e.severity}/10`);
-    if (e.skin) parts.push(`Skin notes: "${e.skin}"`);
-    if (e.food) parts.push(`Food: ${e.food}`);
-    if (e.clothes?.length) parts.push(`Clothes: ${e.clothes.join(', ')}`);
-    if (e.exercise?.length) parts.push(`Exercise: ${e.exercise.join(', ')}`);
-    if (e.water) parts.push(`Water: ${e.water} glasses`);
-    if (e.sleep) parts.push(`Sleep: ${e.sleep}h`);
-    if (e.steps) parts.push(`Steps: ${e.steps}`);
-    if (e.meds?.length) parts.push(`Meds: ${e.meds.join(', ')}`);
-    if (e.weather) parts.push(`Weather: ${e.weather.temp}°C, ${e.weather.humidity}% humidity`);
-    if (e.cycle) parts.push(`Cycle phase: ${e.cycle}`);
-    if (e.plan) parts.push(`Treatment plan: ${e.plan}`);
-    if (e.daySummary) parts.push(`Day summary: "${e.daySummary}"`);
-    return parts.join(' | ');
+  const summary=days.map(e=>{
+    const p=[`Date: ${e.date}`];
+    if(e.severity!==undefined)p.push(`Severity: ${e.severity}/10`);
+    if(e.skin)p.push(`Skin: "${e.skin}"`);
+    if(e.food)p.push(`Food: ${e.food}`);
+    if(e.clothes?.length)p.push(`Clothes: ${e.clothes.join(', ')}`);
+    if(e.exercise?.length)p.push(`Exercise: ${e.exercise.join(', ')}`);
+    if(e.waterMl)p.push(`Water: ${e.waterMl}ml`);
+    if(e.sleep)p.push(`Sleep: ${e.sleep}h`);
+    if(e.steps)p.push(`Steps: ${e.steps}`);
+    if(e.meds?.length)p.push(`Meds: ${e.meds.join(', ')}`);
+    if(e.weather)p.push(`Weather: ${e.weather.temp}°C, humidity ${e.weather.humidity}%${e.weather.aqi!=null?`, AQI ${e.weather.aqi}`:''}${e.weather.pollenGrass!=null?`, grass pollen ${e.weather.pollenGrass}`:''}${e.weather.pollenTree!=null?`, tree pollen ${e.weather.pollenTree}`:''}`);
+    if(e.cyclePhase)p.push(`Cycle: day ${e.cycleDay} (${e.cyclePhase})`);
+    if(e.plans?.length)p.push(`Plans: ${e.plans.join(', ')}`);
+    if(e.daySummary)p.push(`Day: "${e.daySummary}"`);
+    return p.join(' | ');
   }).join('\n');
 
-  const prompt = `You are a gentle, insightful health journal assistant for someone managing eczema. 
-Analyse these daily log entries and identify meaningful patterns between skin flare-ups (high severity scores) and potential triggers.
+  const prompts={
+    week:`You are a gentle, insightful health journal assistant helping someone manage eczema.\nReview this past week of daily logs and give a warm, concise weekly summary.\n\nDATA:\n${summary}\n\nPlease provide:\n1. How this week went overall (trend in skin severity)\n2. 2-3 things that may have helped or hurt this week specifically\n3. One encouraging observation or thing to carry into next week\n\nBe warm, specific, reference actual data. Keep it concise.`,
+    alltime:`You are a gentle, insightful health journal assistant helping someone manage eczema.\nAnalyse all these daily log entries and identify meaningful long-term patterns.\n\nDATA:\n${summary}\n\nPlease provide:\n1. 2-3 consistent patterns between lifestyle factors and skin severity\n2. 1-2 positive observations (what reliably seems to help)\n3. Any patterns related to cycle phase, weather, or air quality if data is present\n4. 1 gentle suggestion for what to focus on next\n\nBe specific and reference actual data. Use encouraging language.`,
+    flare:`You are a gentle, insightful health journal assistant helping someone manage eczema.\nThese entries cover the 14 days BEFORE skin flare-ups (severity 7+). Identify what changed or accumulated before each flare.\n\nDATA:\n${summary}\n\nPlease provide:\n1. What patterns or changes appear consistently in the days leading up to flares\n2. Any early warning signs visible in the data (sleep, food, cycle phase, weather, air quality)\n3. A gentle suggestion for what to watch or change proactively\n\nBe specific, reference actual data, and be encouraging. This is about prevention, not blame.`
+  };
 
-DATA:
-${summary}
-
-Please provide:
-1. 2-3 specific patterns you notice (e.g. correlations between food, clothing, weather, sleep, cycle phase and skin severity)
-2. 1-2 positive observations (what seems to help)
-3. 1 gentle suggestion for what to track or try next
-
-Be specific and reference actual data from the entries. Use encouraging, warm language. Keep insights concise and actionable. Format with clear sections.`;
-
-  try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        messages: [{ role: 'user', content: prompt }]
-      })
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1200,messages:[{role:'user',content:prompts[currentTab]}]})});
+    const data=await res.json();
+    const text=data.content?.[0]?.text||'Could not generate insights.';
+    const lines=text.split('\n').filter(l=>l.trim());
+    let html='',inCard=false;
+    lines.forEach(line=>{
+      if(line.match(/^[1-9]\.|^#+\s|^[A-Z][A-Z\s]{3,}:/)){
+        if(inCard)html+='</div></div>';
+        html+=`<div class="insight-card"><div class="insight-label">${line.replace(/^[1-9]\.\s*/,'').replace(/^#+\s*/,'').replace(/:$/,'')}</div><div class="insight-text">`;
+        inCard=true;
+      }else if(line.trim()&&inCard)html+=line+'<br>';
     });
-    const data = await res.json();
-    const text = data.content?.[0]?.text || 'Could not generate insights.';
-
-    const sections = text.split('\n').filter(l => l.trim());
-    content.innerHTML = sections.map(line => {
-      if (line.match(/^[1-9]\.|^#+|^[A-Z][A-Z\s]+:/)) {
-        return `<div class="insight-card"><div class="insight-label">${line.replace(/^[1-9]\.\s*/, '').replace(/^#+\s*/, '').replace(/:$/, '')}</div>`;
-      } else if (line.trim()) {
-        return `<div class="insight-text">${line}</div></div>`;
-      }
-      return '';
-    }).join('');
-
-    if (!content.querySelector('.insight-card')) {
-      content.innerHTML = `<div class="insight-card"><div class="insight-label">Analysis</div><div class="insight-text">${text.replace(/\n/g,'<br>')}</div></div>`;
-    }
-  } catch(e) {
-    content.innerHTML = `<div class="insight-card"><div class="insight-label">Error</div><div class="insight-text">Could not reach AI. Check your connection and try again.</div></div>`;
-  }
+    if(inCard)html+='</div></div>';
+    content.innerHTML=html||`<div class="insight-card"><div class="insight-label">Analysis</div><div class="insight-text">${text.replace(/\n/g,'<br>')}</div></div>`;
+  }catch(e){content.innerHTML=`<div class="insight-card"><div class="insight-label">Error</div><div class="insight-text">Could not reach AI. Check your connection and try again.</div></div>`;}
 }
 
-// ════════════════════════════════════════════════════════
-//  SETTINGS & MODALS
-// ════════════════════════════════════════════════════════
-function renderSettings() {
-  document.getElementById('settings-plan-value').textContent = settings.plan;
-  const loc = settings.location;
-  document.getElementById('settings-location-value').textContent = loc || 'Not set';
-  renderStreak();
-}
-
-function updatePlanBadge() {
-  document.getElementById('current-plan-name').textContent = settings.plan;
-}
-
-function renderStreak() {
-  const bar = document.getElementById('streak-bar');
-  if (!bar) return;
-  const days = [];
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date(); d.setDate(d.getDate() - i);
-    const k = d.toISOString().split('T')[0];
-    days.push({ k, done: !!entries[k], today: i === 0 });
-  }
-  bar.innerHTML = days.map(d => `<div class="streak-dot${d.done ? ' done' : ''}${d.today ? ' today' : ''}"></div>`).join('');
-  const streak = days.filter(d => d.done).length;
-  document.getElementById('streak-label').textContent = streak === 7 ? '🌟 Perfect week!' : `${streak} of 7 days logged`;
-}
-
-function openModal(id) {
-  // Pre-fill modals
-  if (id === 'modal-plan') {
-    document.getElementById('plan-name-input').value = settings.plan;
-    document.getElementById('plan-notes-input').value = settings.planNotes || '';
-  }
-  if (id === 'modal-meds') renderTagList('meds');
-  if (id === 'modal-exercise') renderTagList('exercise');
-  if (id === 'modal-clothes') renderTagList('clothes');
-  if (id === 'modal-location') document.getElementById('location-input').value = settings.location || '';
-
+// SETTINGS & MODALS
+function renderSettings(){document.getElementById('settings-plan-value').textContent=(settings.activePlans||[]).length+' active';document.getElementById('settings-location-value').textContent=settings.location||'Not set';const cyc=settings.cycle;document.getElementById('settings-cycle-value').textContent=cyc?`${cyc.cycleLength||28}-day cycle`:'Not set';renderStreak();}
+function renderStreak(){const bar=document.getElementById('streak-bar');if(!bar)return;const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push({done:!!entries[d.toISOString().split('T')[0]],today:i===0});}bar.innerHTML=days.map(d=>`<div class="streak-dot${d.done?' done':''}${d.today?' today':''}"></div>`).join('');const n=days.filter(d=>d.done).length;document.getElementById('streak-label').textContent=n===7?'🌟 Perfect week!':`${n} of 7 days logged`;}
+function openModal(id){
+  if(id==='modal-plan')renderPlanList();
+  if(id==='modal-meds')renderTagList('meds');
+  if(id==='modal-exercise')renderTagList('exercise');
+  if(id==='modal-clothes')renderTagList('clothes');
+  if(id==='modal-location')document.getElementById('location-input').value=settings.location||'';
+  if(id==='modal-cycle'){const cyc=settings.cycle;if(cyc){document.getElementById('cycle-last-period').value=cyc.lastPeriod||'';document.getElementById('cycle-length').value=cyc.cycleLength||28;document.getElementById('cycle-period-length').value=cyc.periodLength||5;}}
+  if(id==='modal-cycle-edit'){document.getElementById('cycle-edit-date').value=todayKey;document.getElementById('cycle-edit-notes').value='';}
   document.getElementById(id).classList.add('open');
 }
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-backdrop').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id);}));
+function saveLocation(){settings.location=document.getElementById('location-input').value.trim();S.set('settings',settings);closeModal('modal-location');}
+function renderTagList(type){document.getElementById(type+'-tag-list').innerHTML=settings[type].map((t,i)=>`<span class="removable-tag">${t}<span class="remove-tag" onclick="removeTag('${type}',${i})">×</span></span>`).join('');}
+function addTag(type){const el=document.getElementById('new-'+type+'-input'),v=el.value.trim();if(!v||settings[type].includes(v))return;settings[type].push(v);S.set('settings',settings);renderTagList(type);el.value='';}
+function removeTag(type,i){settings[type].splice(i,1);S.set('settings',settings);renderTagList(type);}
+function showScreen(name,btn){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('screen-'+name).classList.add('active');btn.classList.add('active');}
 
-function closeModal(id) {
-  document.getElementById(id).classList.remove('open');
+// DATA
+function exportData(){const blob=new Blob([JSON.stringify({settings,entries,exported:new Date().toISOString()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='skin-journal-'+todayKey+'.json';a.click();}
+function importData(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(!data.entries&&!data.settings)throw new Error('Invalid');
+      if(!confirm('Merge this backup with your current data? Existing entries are kept. Continue?'))return;
+      if(data.settings){Object.assign(settings,data.settings);S.set('settings',settings);}
+      if(data.entries){Object.keys(data.entries).forEach(k=>{if(!entries[k]||(data.entries[k].ts||0)>(entries[k].ts||0))entries[k]=data.entries[k];});S.set('entries',entries);}
+      const n=Object.keys(data.entries||{}).length;
+      alert(`Import successful — ${n} entr${n===1?'y':'ies'} imported.`);location.reload();
+    }catch(err){alert('Could not read the file. Make sure it\'s a valid Skin Journal backup.');}
+  };
+  reader.readAsText(file);input.value='';
 }
+function clearData(){localStorage.clear();location.reload();}
 
-document.querySelectorAll('.modal-backdrop').forEach(m => {
-  m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); });
-});
-
-function savePlan() {
-  settings.plan = document.getElementById('plan-name-input').value.trim() || settings.plan;
-  settings.planNotes = document.getElementById('plan-notes-input').value;
-  S.set('settings', settings);
-  updatePlanBadge();
-  closeModal('modal-plan');
-}
-
-function saveLocation() {
-  settings.location = document.getElementById('location-input').value.trim();
-  S.set('settings', settings);
-  document.getElementById('settings-location-value').textContent = settings.location || 'Not set';
-  closeModal('modal-location');
-}
-
-// Tag management
-function renderTagList(type) {
-  const listId = type + '-tag-list';
-  const el = document.getElementById(listId);
-  el.innerHTML = settings[type].map((t, i) => `
-    <span class="removable-tag">${t}<span class="remove-tag" onclick="removeTag('${type}',${i})">×</span></span>
-  `).join('');
-}
-
-function addTag(type) {
-  const input = document.getElementById('new-' + type + '-input');
-  const val = input.value.trim();
-  if (!val) return;
-  if (!settings[type].includes(val)) {
-    settings[type].push(val);
-    S.set('settings', settings);
-    renderTagList(type);
-  }
-  input.value = '';
-}
-
-function removeTag(type, i) {
-  settings[type].splice(i, 1);
-  S.set('settings', settings);
-  renderTagList(type);
-}
-
-// ════════════════════════════════════════════════════════
-//  NAVIGATION
-// ════════════════════════════════════════════════════════
-function showScreen(name, btn) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('screen-' + name).classList.add('active');
-  btn.classList.add('active');
-}
-
-// ════════════════════════════════════════════════════════
-//  DATA EXPORT & CLEAR
-// ════════════════════════════════════════════════════════
-function exportData() {
-  const data = { settings, entries, exported: new Date().toISOString() };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'skin-journal-' + todayKey + '.json';
-  a.click();
-}
-
-function clearData() {
-  localStorage.clear();
-  entries = {};
-  location.reload();
-}
-
-// ════════════════════════════════════════════════════════
-//  BOOT
-// ════════════════════════════════════════════════════════
 init();
 </script>
 </body>
