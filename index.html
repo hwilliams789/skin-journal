@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Skin Journal">
+<title>Skin Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sage: #8BAF8B;
+    --sage-light: #C8DCC8;
+    --sage-pale: #EEF5EE;
+    --blush: #E8C4B8;
+    --blush-light: #F5E4DC;
+    --blush-pale: #FDF6F3;
+    --cream: #FAF7F2;
+    --warm-white: #FFFDF9;
+    --text-dark: #2D3320;
+    --text-mid: #5A6345;
+    --text-soft: #8A9475;
+    --text-hint: #B5BDA5;
+    --border: #DDE5D4;
+    --border-soft: #EAF0E3;
+    --amber: #D4A853;
+    --amber-light: #F5E8C8;
+    --red: #C47070;
+    --red-light: #F5DDD8;
+    --blue: #7090B8;
+    --blue-light: #D8E5F0;
+    --shadow-sm: 0 1px 4px rgba(45,51,32,0.06);
+    --shadow-md: 0 4px 16px rgba(45,51,32,0.10);
+    --r: 16px;
+    --r-sm: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+  }
+  h1,h2,h3 { font-family: 'Lora', serif; }
+
+  /* ── NAV ── */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 430px;
+    background: var(--warm-white);
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around;
+    padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+    z-index: 100;
+  }
+  .nav-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    background: none; border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 10px; color: var(--text-hint);
+    padding: 4px 16px; border-radius: 12px; transition: all 0.2s;
+  }
+  .nav-btn.active { color: var(--sage); }
+  .nav-icon { font-size: 22px; line-height: 1; }
+
+  /* ── SCREENS ── */
+  .screen { display: none; padding: 0 0 90px; }
+  .screen.active { display: block; }
+
+  /* ── HEADER ── */
+  .page-header {
+    padding: 56px 20px 20px;
+    background: linear-gradient(to bottom, var(--sage-pale), var(--cream));
+  }
+  .page-header .date-line { font-size: 12px; color: var(--text-soft); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+  .page-header h1 { font-size: 26px; font-weight: 400; color: var(--text-dark); }
+  .page-header .subtitle { font-size: 13px; color: var(--text-mid); margin-top: 4px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--warm-white); border-radius: var(--r);
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-sm);
+    margin: 0 16px 14px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 16px 18px 12px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .card-icon { font-size: 18px; }
+  .card-title { font-size: 14px; font-weight: 500; color: var(--text-dark); }
+  .card-body { padding: 16px 18px; }
+
+  /* ── INPUTS ── */
+  textarea, input[type="text"], input[type="number"], input[type="date"], select {
+    width: 100%; font-family: 'DM Sans', sans-serif; font-size: 14px;
+    color: var(--text-dark); background: var(--cream);
+    border: 1px solid var(--border); border-radius: var(--r-sm);
+    padding: 10px 12px; outline: none; transition: border 0.2s;
+    -webkit-appearance: none; appearance: none;
+  }
+  textarea:focus, input:focus, select:focus { border-color: var(--sage); background: var(--warm-white); }
+  textarea { resize: none; min-height: 80px; line-height: 1.55; }
+  label.field-label { font-size: 12px; color: var(--text-soft); letter-spacing: 0.05em; text-transform: uppercase; display: block; margin-bottom: 6px; }
+
+  /* ── TICK GROUPS ── */
+  .tick-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tick-item {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--cream); border: 1px solid var(--border);
+    border-radius: 20px; padding: 6px 12px; cursor: pointer;
+    font-size: 13px; color: var(--text-mid); transition: all 0.15s;
+    user-select: none;
+  }
+  .tick-item.checked { background: var(--sage-pale); border-color: var(--sage); color: var(--text-dark); font-weight: 500; }
+  .tick-item input { display: none; }
+  .tick-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: background 0.15s; }
+  .tick-item.checked .tick-dot { background: var(--sage); }
+
+  /* ── SEVERITY SLIDER ── */
+  .severity-row { display: flex; align-items: center; gap: 12px; }
+  .severity-slider { flex: 1; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 3px; outline: none; cursor: pointer; }
+  .severity-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--warm-white); border: 2px solid var(--sage); box-shadow: var(--shadow-sm); }
+  .severity-badge { min-width: 32px; text-align: center; font-size: 13px; font-weight: 500; padding: 4px 8px; border-radius: 8px; }
+
+  /* ── WATER TRACKER ── */
+  .water-track { display: flex; align-items: center; gap: 12px; }
+  .water-cups { display: flex; gap: 6px; flex-wrap: wrap; }
+  .water-cup { width: 34px; height: 34px; border-radius: 8px; background: var(--cream); border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 17px; cursor: pointer; transition: all 0.15s; }
+  .water-cup.filled { background: var(--blue-light); border-color: var(--blue); }
+  .water-label { font-size: 12px; color: var(--text-soft); margin-top: 6px; }
+
+  /* ── WEATHER STRIP ── */
+  .weather-strip {
+    background: var(--blue-light); border: 1px solid #C0D4E8;
+    border-radius: var(--r-sm); padding: 12px 14px;
+    display: flex; align-items: center; gap: 12px;
+    margin: 0 16px 14px;
+  }
+  .weather-icon { font-size: 28px; }
+  .weather-data { flex: 1; }
+  .weather-temp { font-size: 20px; font-weight: 500; color: var(--blue); font-family: 'Lora', serif; }
+  .weather-detail { font-size: 11px; color: var(--text-soft); margin-top: 2px; }
+  .weather-fetch-btn { font-size: 11px; padding: 6px 12px; border-radius: 20px; border: 1px solid var(--blue); background: transparent; color: var(--blue); cursor: pointer; font-family: 'DM Sans', sans-serif; }
+
+  /* ── SAVE BUTTON ── */
+  .save-btn {
+    display: block; width: calc(100% - 32px); margin: 6px 16px 0;
+    background: var(--sage); color: white; border: none;
+    border-radius: var(--r-sm); padding: 15px; font-size: 15px; font-weight: 500;
+    font-family: 'DM Sans', sans-serif; cursor: pointer; letter-spacing: 0.03em;
+    transition: background 0.2s; box-shadow: var(--shadow-md);
+  }
+  .save-btn:active { background: var(--text-mid); }
+
+  /* ── INSIGHTS SCREEN ── */
+  .insight-card {
+    background: var(--warm-white); border-radius: var(--r);
+    border: 1px solid var(--border-soft); box-shadow: var(--shadow-sm);
+    margin: 0 16px 14px; padding: 18px;
+  }
+  .insight-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-soft); margin-bottom: 6px; }
+  .insight-text { font-size: 14px; color: var(--text-dark); line-height: 1.6; }
+  .insight-text em { font-style: italic; color: var(--text-mid); }
+  .ai-thinking { display: flex; align-items: center; gap: 10px; padding: 16px 18px; color: var(--text-soft); font-size: 13px; }
+  .dot-pulse { display: flex; gap: 4px; }
+  .dot-pulse span { width: 6px; height: 6px; border-radius: 50%; background: var(--sage); animation: pulse 1.2s ease-in-out infinite; }
+  .dot-pulse span:nth-child(2) { animation-delay: 0.2s; }
+  .dot-pulse span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+
+  /* ── HISTORY ── */
+  .history-day {
+    background: var(--warm-white); border-radius: var(--r);
+    border: 1px solid var(--border-soft); margin: 0 16px 12px; overflow: hidden;
+  }
+  .history-day-header {
+    padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer;
+  }
+  .history-date { font-size: 13px; font-weight: 500; }
+  .history-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .htag { font-size: 11px; padding: 3px 8px; border-radius: 20px; }
+  .htag.good { background: var(--sage-pale); color: var(--sage); border: 1px solid var(--sage-light); }
+  .htag.mild { background: var(--amber-light); color: var(--amber); border: 1px solid #E8CC8C; }
+  .htag.bad { background: var(--red-light); color: var(--red); border: 1px solid #E8B8B8; }
+  .history-detail { padding: 0 16px 14px; font-size: 13px; color: var(--text-mid); line-height: 1.6; border-top: 1px solid var(--border-soft); display: none; }
+  .history-detail.open { display: block; }
+
+  /* ── SETTINGS ── */
+  .settings-section { margin: 0 16px 20px; }
+  .settings-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-soft); margin-bottom: 10px; padding-left: 2px; }
+  .settings-row { background: var(--warm-white); border: 1px solid var(--border-soft); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+  .settings-row:first-of-type { border-radius: var(--r-sm) var(--r-sm) 0 0; }
+  .settings-row:last-of-type { border-radius: 0 0 var(--r-sm) var(--r-sm); border-top: none; }
+  .settings-row:only-of-type { border-radius: var(--r-sm); }
+  .settings-row-label { font-size: 14px; }
+  .settings-row-value { font-size: 13px; color: var(--text-soft); }
+
+  /* ── TREATMENT PLAN BADGE ── */
+  .plan-badge {
+    background: var(--blush-light); border: 1px solid var(--blush);
+    border-radius: var(--r-sm); padding: 14px 16px; margin: 0 16px 14px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .plan-badge-icon { font-size: 22px; }
+  .plan-badge-text { flex: 1; }
+  .plan-badge-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #A07068; margin-bottom: 2px; }
+  .plan-badge-name { font-size: 14px; font-weight: 500; color: var(--text-dark); }
+  .plan-badge-btn { font-size: 11px; padding: 6px 12px; border-radius: 20px; border: 1px solid var(--blush); background: transparent; color: #A07068; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+
+  /* ── MODAL ── */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(45,51,32,0.35); z-index: 200; display: none; align-items: flex-end; justify-content: center; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: var(--warm-white); border-radius: 24px 24px 0 0; width: 100%; max-width: 430px; padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); max-height: 85vh; overflow-y: auto; }
+  .modal-handle { width: 36px; height: 4px; border-radius: 2px; background: var(--border); margin: 0 auto 20px; }
+  .modal h2 { font-size: 18px; font-weight: 400; margin-bottom: 16px; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+  .modal-btn { flex: 1; padding: 13px; border-radius: var(--r-sm); font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; border: 1.5px solid var(--border); background: transparent; color: var(--text-dark); }
+  .modal-btn.primary { background: var(--sage); color: white; border-color: var(--sage); }
+  .tag-input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .tag-input-row input { flex: 1; }
+  .add-tag-btn { padding: 0 14px; border-radius: var(--r-sm); border: 1px solid var(--sage); background: var(--sage-pale); color: var(--sage); cursor: pointer; font-size: 20px; font-family: 'DM Sans', sans-serif; }
+  .removable-tag { display: inline-flex; align-items: center; gap: 5px; background: var(--cream); border: 1px solid var(--border); border-radius: 20px; padding: 5px 10px; font-size: 13px; margin: 3px; }
+  .remove-tag { cursor: pointer; color: var(--text-hint); font-size: 16px; line-height: 1; }
+
+  /* ── CYCLE ── */
+  .cycle-grid { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .cycle-day { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; color: var(--text-mid); transition: all 0.15s; }
+  .cycle-day.period { background: var(--red-light); border-color: var(--red); color: var(--red); font-weight: 500; }
+  .cycle-day.luteal { background: var(--amber-light); border-color: var(--amber); }
+  .cycle-day.follicular { background: var(--sage-pale); border-color: var(--sage); }
+  .cycle-day.today { box-shadow: 0 0 0 2px var(--text-mid); }
+
+  /* ── MISC ── */
+  .spacer { height: 8px; }
+  .field-row { margin-bottom: 14px; }
+  .inline-row { display: flex; gap: 10px; }
+  .inline-row > * { flex: 1; }
+  .section-divider { height: 1px; background: var(--border-soft); margin: 14px 0; }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--text-hint); font-size: 14px; font-style: italic; font-family: 'Lora', serif; }
+  .streak-bar { display: flex; gap: 5px; margin-top: 8px; }
+  .streak-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+  .streak-dot.done { background: var(--sage); }
+  .streak-dot.today { background: var(--amber); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     SCREEN: LOG (HOME)
+═══════════════════════════════════════ -->
+<div id="screen-log" class="screen active">
+  <div class="page-header">
+    <div class="date-line" id="log-date-line">Monday, 23 March 2025</div>
+    <h1>Daily Check-in</h1>
+    <div class="subtitle">How are you and your skin today?</div>
+  </div>
+
+  <!-- Treatment plan badge -->
+  <div class="plan-badge">
+    <div class="plan-badge-icon">🌿</div>
+    <div class="plan-badge-text">
+      <div class="plan-badge-label">Current plan</div>
+      <div class="plan-badge-name" id="current-plan-name">Lifestyle & Diet Changes</div>
+    </div>
+    <button class="plan-badge-btn" onclick="openModal('modal-plan')">Change</button>
+  </div>
+
+  <!-- Weather strip -->
+  <div class="weather-strip">
+    <div class="weather-icon" id="wx-icon">🌤</div>
+    <div class="weather-data">
+      <div class="weather-temp" id="wx-temp">— °C</div>
+      <div class="weather-detail" id="wx-detail">Tap to fetch today's weather</div>
+    </div>
+    <button class="weather-fetch-btn" onclick="fetchWeather()">Fetch</button>
+  </div>
+
+  <!-- Day summary -->
+  <div class="card">
+    <div class="card-header"><span class="card-icon">📓</span><span class="card-title">Your day</span></div>
+    <div class="card-body">
+      <textarea id="log-day-summary" placeholder="What happened today? Work, activities, stress levels, anything notable…" rows="3"></textarea>
+    </div>
+  </div>
+
+  <!-- Food -->
+  <div class="card">
+    <div class="card-header"><span class="card-icon">🍽</span><span class="card-title">What you ate</span></div>
+    <div class="card-body">
+      <textarea id="log-food" placeholder="Breakfast, lunch, dinner, snacks… anything you think might matter" rows="3"></textarea>
+    </div>
+  </div>
+
+  <!-- Exercise -->
+  <div class="card">
+    <div class="card-header"><span class="card-icon">🏃</span><span class="card-title">Exercise</span></div>
+    <div class="card-body">
+      <div class="tick-group" id="exercise-group">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Water -->
+  <div class="card">
+    <div class="card-header"><span class="card-icon">💧</span><span class="card-title">Water intake</span></div>
+    <div class="card-body">
+      <div class="water-cups" id="water-cups"></div>
+      <div class="water-label" id="water-label">0 of 8 glasses</div>
+    </div>
+  </div>
+
+  <!-- Clothes -->
+  <div class="card">
+    <div class="card-header"><span class="card-icon">👗</span><span class="card-title">What you wore</span></div>
+    <div class="card-body">
+      <div class="tick-group" id="clothes-group"></div>
+    </div>
+  </div>
+
+  <!-- Sleep & Steps -->
+  <div class="card">
+    <div class="card-header"><span class="card-icon">😴</span><span class="card-title">Sleep & steps</span></div>
+    <div class="card-body">
+      <div class="inline-row">
+        <div class="field-row">
+          <label class="field-label">Sleep (hrs)</label>
+          <input type="number" id="log-sleep" placeholder="7.5" min="0" max="24" step="0.5">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Steps</label>
+          <input type="number" id="log-steps" placeholder="8000" min="0">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cycle -->
+  <div class="card">
+    <div class="card-header"><span class="card-icon">🌙</span><span class="card-title">Cycle</span></div>
+    <div class="card-body">
+      <label class="field-label">Cycle day / phase (optional)</label>
+      <select id="log-cycle">
+        <option value="">Not tracking / skip</option>
+        <option value="period">Period day</option>
+        <option value="follicular">Follicular phase (~day 6–13)</option>
+        <option value="ovulation">Ovulation (~day 14)</option>
+        <option value="luteal">Luteal phase (~day 15–28)</option>
+      </select>
+      <div style="height:10px"></div>
+      <label class="field-label">Cycle day number (optional)</label>
+      <input type="number" id="log-cycle-day" placeholder="e.g. 14" min="1" max="40">
+    </div>
+  </div>
+
+  <!-- Eczema check-in -->
+  <div class="card" style="border-color: var(--blush); background: var(--blush-pale);">
+    <div class="card-header" style="border-color: var(--blush-light);">
+      <span class="card-icon">🌸</span><span class="card-title">Skin check-in</span>
+    </div>
+    <div class="card-body">
+      <div class="field-row">
+        <label class="field-label">How does your skin feel today?</label>
+        <textarea id="log-skin" placeholder="e.g. 'Itchy on my legs but not very dry. Slight redness on inner elbows.'" rows="3"></textarea>
+      </div>
+
+      <div class="field-row">
+        <label class="field-label">Overall severity</label>
+        <div class="severity-row">
+          <span style="font-size:18px">😌</span>
+          <input type="range" class="severity-slider" id="log-severity" min="0" max="10" value="0"
+            style="background: linear-gradient(to right, var(--sage) 0%, var(--sage) 0%, var(--border) 0%)"
+            oninput="updateSeverity(this)">
+          <span style="font-size:18px">😣</span>
+          <span class="severity-badge" id="severity-badge" style="background:var(--sage-pale);color:var(--sage)">0</span>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label class="field-label">Medication taken today</label>
+        <div class="tick-group" id="meds-group"></div>
+      </div>
+    </div>
+  </div>
+
+  <button class="save-btn" onclick="saveEntry()">Save today's entry ✓</button>
+  <div style="height:20px"></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN: INSIGHTS
+═══════════════════════════════════════ -->
+<div id="screen-insights" class="screen">
+  <div class="page-header">
+    <div class="date-line">AI Analysis</div>
+    <h1>Patterns</h1>
+    <div class="subtitle">What the data is telling us</div>
+  </div>
+
+  <div id="insights-content">
+    <div class="empty-state">Log a few days of data,<br>then tap "Analyse" for AI insights</div>
+  </div>
+
+  <button class="save-btn" style="background:var(--blush);box-shadow:none;border:1px solid var(--blush);" onclick="runInsights()">✦ Analyse my patterns</button>
+  <div style="height:20px"></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN: HISTORY
+═══════════════════════════════════════ -->
+<div id="screen-history" class="screen">
+  <div class="page-header">
+    <div class="date-line">Your journal</div>
+    <h1>History</h1>
+    <div class="subtitle">All your logged days</div>
+  </div>
+  <div id="history-list">
+    <div class="empty-state">No entries yet.<br>Start logging today!</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN: SETTINGS
+═══════════════════════════════════════ -->
+<div id="screen-settings" class="screen">
+  <div class="page-header">
+    <div class="date-line">Personalise</div>
+    <h1>Settings</h1>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-title">Treatment</div>
+    <div class="settings-row" onclick="openModal('modal-plan')">
+      <span class="settings-row-label">Current plan</span>
+      <span class="settings-row-value" id="settings-plan-value">Lifestyle & Diet</span>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-title">Medications</div>
+    <div class="settings-row" onclick="openModal('modal-meds')">
+      <span class="settings-row-label">Edit medication list</span>
+      <span class="settings-row-value">→</span>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-title">Exercise types</div>
+    <div class="settings-row" onclick="openModal('modal-exercise')">
+      <span class="settings-row-label">Edit exercise types</span>
+      <span class="settings-row-value">→</span>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-title">Clothing options</div>
+    <div class="settings-row" onclick="openModal('modal-clothes')">
+      <span class="settings-row-label">Edit clothing types</span>
+      <span class="settings-row-value">→</span>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-title">Location (for weather)</div>
+    <div class="settings-row" onclick="openModal('modal-location')">
+      <span class="settings-row-label">Set my location</span>
+      <span class="settings-row-value" id="settings-location-value">Not set</span>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-title">Streak</div>
+    <div class="insight-card">
+      <div class="insight-label">Last 7 days</div>
+      <div class="streak-bar" id="streak-bar"></div>
+      <div style="font-size:12px;color:var(--text-soft);margin-top:8px" id="streak-label">Keep logging daily!</div>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-title">Data</div>
+    <div class="settings-row" onclick="exportData()">
+      <span class="settings-row-label">Export all data (JSON)</span>
+      <span class="settings-row-value">↓</span>
+    </div>
+    <div class="settings-row" style="border-top:none;" onclick="if(confirm('Clear all data? This cannot be undone.'))clearData()">
+      <span class="settings-row-label" style="color:var(--red)">Clear all data</span>
+      <span class="settings-row-value">✕</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ BOTTOM NAV ═══════════════ -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="showScreen('log',this)">
+    <span class="nav-icon">✏️</span><span>Log</span>
+  </button>
+  <button class="nav-btn" onclick="showScreen('insights',this)">
+    <span class="nav-icon">✦</span><span>Insights</span>
+  </button>
+  <button class="nav-btn" onclick="showScreen('history',this);renderHistory()">
+    <span class="nav-icon">📅</span><span>History</span>
+  </button>
+  <button class="nav-btn" onclick="showScreen('settings',this);renderSettings()">
+    <span class="nav-icon">⚙️</span><span>Settings</span>
+  </button>
+</nav>
+
+<!-- ═══════════════ MODALS ═══════════════ -->
+<!-- Plan modal -->
+<div class="modal-backdrop" id="modal-plan">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2>Treatment Plan</h2>
+    <div class="field-row">
+      <label class="field-label">Plan name</label>
+      <input type="text" id="plan-name-input" placeholder="e.g. Lifestyle & Diet Changes, TCM, Dupilumab…">
+    </div>
+    <div class="field-row">
+      <label class="field-label">Notes</label>
+      <textarea id="plan-notes-input" rows="3" placeholder="What does this plan involve?"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="closeModal('modal-plan')">Cancel</button>
+      <button class="modal-btn primary" onclick="savePlan()">Save plan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Meds modal -->
+<div class="modal-backdrop" id="modal-meds">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2>Medication list</h2>
+    <div class="tag-input-row">
+      <input type="text" id="new-med-input" placeholder="Add medication…" onkeydown="if(event.key==='Enter')addTag('meds')">
+      <button class="add-tag-btn" onclick="addTag('meds')">+</button>
+    </div>
+    <div id="meds-tag-list"></div>
+    <div class="modal-actions">
+      <button class="modal-btn primary" onclick="closeModal('modal-meds');renderMeds()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Exercise modal -->
+<div class="modal-backdrop" id="modal-exercise">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2>Exercise types</h2>
+    <div class="tag-input-row">
+      <input type="text" id="new-exercise-input" placeholder="Add exercise type…" onkeydown="if(event.key==='Enter')addTag('exercise')">
+      <button class="add-tag-btn" onclick="addTag('exercise')">+</button>
+    </div>
+    <div id="exercise-tag-list"></div>
+    <div class="modal-actions">
+      <button class="modal-btn primary" onclick="closeModal('modal-exercise');renderExercise()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Clothes modal -->
+<div class="modal-backdrop" id="modal-clothes">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2>Clothing types</h2>
+    <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">Prefix with ✓ for eczema-friendly, ✕ for non-friendly</p>
+    <div class="tag-input-row">
+      <input type="text" id="new-clothes-input" placeholder="e.g. ✓ Cotton tee, ✕ Wool jumper…" onkeydown="if(event.key==='Enter')addTag('clothes')">
+      <button class="add-tag-btn" onclick="addTag('clothes')">+</button>
+    </div>
+    <div id="clothes-tag-list"></div>
+    <div class="modal-actions">
+      <button class="modal-btn primary" onclick="closeModal('modal-clothes');renderClothes()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Location modal -->
+<div class="modal-backdrop" id="modal-location">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2>Location</h2>
+    <div class="field-row">
+      <label class="field-label">City (for weather)</label>
+      <input type="text" id="location-input" placeholder="e.g. London">
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="closeModal('modal-location')">Cancel</button>
+      <button class="modal-btn primary" onclick="saveLocation()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  STATE & STORAGE
+// ════════════════════════════════════════════════════════
+const S = {
+  get: k => { try { return JSON.parse(localStorage.getItem('sj_' + k)); } catch(e) { return null; } },
+  set: (k, v) => localStorage.setItem('sj_' + k, JSON.stringify(v)),
+};
+
+let settings = S.get('settings') || {
+  plan: 'Lifestyle & Diet Changes',
+  planNotes: '',
+  location: '',
+  meds: ['Steroid cream', 'Moisturiser', 'Antihistamine', 'Probiotics'],
+  exercise: ['Walking', 'Yoga', 'Running', 'Cycling', 'Swimming', 'Gym', 'Rest day'],
+  clothes: ['✓ Cotton', '✓ Linen', '✓ Bamboo', '✕ Wool', '✕ Synthetic', '✕ Rough textures'],
+};
+
+let entries = S.get('entries') || {};
+let todayKey = new Date().toISOString().split('T')[0];
+let waterCount = 0;
+
+// ════════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════════
+function init() {
+  const now = new Date();
+  document.getElementById('log-date-line').textContent = now.toLocaleDateString('en-GB', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+  });
+
+  renderMeds();
+  renderExercise();
+  renderClothes();
+  renderWater();
+  updatePlanBadge();
+  renderStreak();
+
+  // Pre-fill if today already has an entry
+  const todayEntry = entries[todayKey];
+  if (todayEntry) loadEntry(todayEntry);
+}
+
+// ════════════════════════════════════════════════════════
+//  RENDER TICK GROUPS
+// ════════════════════════════════════════════════════════
+function renderMeds() {
+  const g = document.getElementById('meds-group');
+  g.innerHTML = settings.meds.map((m, i) => `
+    <label class="tick-item" id="med-tick-${i}" onclick="toggle(this)">
+      <div class="tick-dot"></div>${m}
+    </label>`).join('');
+}
+
+function renderExercise() {
+  const g = document.getElementById('exercise-group');
+  g.innerHTML = settings.exercise.map((e, i) => `
+    <label class="tick-item" id="ex-tick-${i}" onclick="toggle(this)">
+      <div class="tick-dot"></div>${e}
+    </label>`).join('');
+}
+
+function renderClothes() {
+  const g = document.getElementById('clothes-group');
+  g.innerHTML = settings.clothes.map((c, i) => `
+    <label class="tick-item" id="cl-tick-${i}" onclick="toggle(this)">
+      <div class="tick-dot"></div>${c}
+    </label>`).join('');
+}
+
+function toggle(el) {
+  el.classList.toggle('checked');
+}
+
+// ════════════════════════════════════════════════════════
+//  WATER
+// ════════════════════════════════════════════════════════
+function renderWater() {
+  const c = document.getElementById('water-cups');
+  c.innerHTML = Array.from({length: 8}, (_, i) => `
+    <div class="water-cup${i < waterCount ? ' filled' : ''}" onclick="setWater(${i+1})">💧</div>
+  `).join('');
+  document.getElementById('water-label').textContent = `${waterCount} of 8 glasses`;
+}
+
+function setWater(n) {
+  waterCount = waterCount === n ? n - 1 : n;
+  renderWater();
+}
+
+// ════════════════════════════════════════════════════════
+//  SEVERITY
+// ════════════════════════════════════════════════════════
+function updateSeverity(el) {
+  const v = parseInt(el.value);
+  const pct = v * 10;
+  el.style.background = `linear-gradient(to right, var(--sage) 0%, var(--sage) ${pct}%, var(--border) ${pct}%)`;
+  const badge = document.getElementById('severity-badge');
+  badge.textContent = v;
+  if (v <= 3) { badge.style.background = 'var(--sage-pale)'; badge.style.color = 'var(--sage)'; }
+  else if (v <= 6) { badge.style.background = 'var(--amber-light)'; badge.style.color = 'var(--amber)'; }
+  else { badge.style.background = 'var(--red-light)'; badge.style.color = 'var(--red)'; }
+}
+
+// ════════════════════════════════════════════════════════
+//  WEATHER (Open-Meteo - free, no API key)
+// ════════════════════════════════════════════════════════
+async function fetchWeather() {
+  const loc = settings.location;
+  if (!loc) { openModal('modal-location'); return; }
+  document.getElementById('wx-detail').textContent = 'Fetching…';
+  try {
+    // Geocode
+    const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(loc)}&count=1&format=json`);
+    const geoData = await geoRes.json();
+    if (!geoData.results?.length) { document.getElementById('wx-detail').textContent = 'Location not found'; return; }
+    const { latitude, longitude } = geoData.results[0];
+
+    // Weather
+    const wxRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`);
+    const wx = await wxRes.json();
+    const c = wx.current;
+    const icons = { 0:'☀️', 1:'🌤', 2:'⛅️', 3:'☁️', 45:'🌫', 48:'🌫', 51:'🌦', 61:'🌧', 71:'🌨', 80:'🌦', 95:'⛈' };
+    const code = c.weather_code;
+    const icon = icons[Object.keys(icons).find(k => parseInt(k) <= code) || 0] || '🌡';
+    document.getElementById('wx-icon').textContent = icon;
+    document.getElementById('wx-temp').textContent = `${Math.round(c.temperature_2m)}°C`;
+    document.getElementById('wx-detail').textContent = `Humidity: ${c.relative_humidity_2m}% · Wind: ${Math.round(c.wind_speed_10m)} km/h`;
+
+    // Store for today's entry
+    entries[todayKey] = entries[todayKey] || {};
+    entries[todayKey].weather = { temp: Math.round(c.temperature_2m), humidity: c.relative_humidity_2m, wind: Math.round(c.wind_speed_10m), icon };
+    S.set('entries', entries);
+  } catch(e) {
+    document.getElementById('wx-detail').textContent = 'Could not fetch — try again';
+  }
+}
+
+// ════════════════════════════════════════════════════════
+//  SAVE ENTRY
+// ════════════════════════════════════════════════════════
+function saveEntry() {
+  const checkedMeds = [...document.querySelectorAll('#meds-group .tick-item.checked')].map(el => el.textContent.trim());
+  const checkedEx = [...document.querySelectorAll('#exercise-group .tick-item.checked')].map(el => el.textContent.trim());
+  const checkedCl = [...document.querySelectorAll('#clothes-group .tick-item.checked')].map(el => el.textContent.trim());
+
+  const entry = {
+    date: todayKey,
+    daySummary: document.getElementById('log-day-summary').value,
+    food: document.getElementById('log-food').value,
+    exercise: checkedEx,
+    water: waterCount,
+    clothes: checkedCl,
+    sleep: parseFloat(document.getElementById('log-sleep').value) || null,
+    steps: parseInt(document.getElementById('log-steps').value) || null,
+    cycle: document.getElementById('log-cycle').value,
+    cycleDay: parseInt(document.getElementById('log-cycle-day').value) || null,
+    skin: document.getElementById('log-skin').value,
+    severity: parseInt(document.getElementById('log-severity').value),
+    meds: checkedMeds,
+    plan: settings.plan,
+    weather: entries[todayKey]?.weather || null,
+    ts: Date.now(),
+  };
+
+  entries[todayKey] = entry;
+  S.set('entries', entries);
+  renderStreak();
+
+  // Feedback
+  const btn = document.querySelector('.save-btn');
+  btn.textContent = '✓ Saved!';
+  btn.style.background = 'var(--text-mid)';
+  setTimeout(() => { btn.textContent = 'Save today\'s entry ✓'; btn.style.background = ''; }, 1600);
+}
+
+function loadEntry(e) {
+  if (e.daySummary) document.getElementById('log-day-summary').value = e.daySummary;
+  if (e.food) document.getElementById('log-food').value = e.food;
+  if (e.skin) document.getElementById('log-skin').value = e.skin;
+  if (e.severity) { const s = document.getElementById('log-severity'); s.value = e.severity; updateSeverity(s); }
+  if (e.sleep) document.getElementById('log-sleep').value = e.sleep;
+  if (e.steps) document.getElementById('log-steps').value = e.steps;
+  if (e.cycle) document.getElementById('log-cycle').value = e.cycle;
+  if (e.cycleDay) document.getElementById('log-cycle-day').value = e.cycleDay;
+  if (e.water) { waterCount = e.water; renderWater(); }
+}
+
+// ════════════════════════════════════════════════════════
+//  HISTORY
+// ════════════════════════════════════════════════════════
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  const days = Object.keys(entries).sort().reverse();
+  if (!days.length) { list.innerHTML = '<div class="empty-state">No entries yet.<br>Start logging today!</div>'; return; }
+
+  list.innerHTML = days.map(k => {
+    const e = entries[k];
+    const d = new Date(k + 'T12:00:00');
+    const label = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    const sev = e.severity || 0;
+    const sevClass = sev <= 3 ? 'good' : sev <= 6 ? 'mild' : 'bad';
+    const sevLabel = sev <= 3 ? 'Calm' : sev <= 6 ? 'Mild' : 'Flare';
+    return `
+      <div class="history-day">
+        <div class="history-day-header" onclick="toggleHistory(this)">
+          <div>
+            <div class="history-date">${label}</div>
+            ${e.plan ? `<div style="font-size:11px;color:var(--text-hint);margin-top:2px">${e.plan}</div>` : ''}
+          </div>
+          <div class="history-tags">
+            <span class="htag ${sevClass}">${sevLabel} (${sev}/10)</span>
+            ${e.weather ? `<span class="htag good">${e.weather.icon} ${e.weather.temp}°C</span>` : ''}
+          </div>
+        </div>
+        <div class="history-detail" id="hd-${k}">
+          ${e.skin ? `<strong>Skin:</strong> ${e.skin}<br>` : ''}
+          ${e.daySummary ? `<strong>Day:</strong> ${e.daySummary}<br>` : ''}
+          ${e.food ? `<strong>Food:</strong> ${e.food}<br>` : ''}
+          ${e.meds?.length ? `<strong>Meds:</strong> ${e.meds.join(', ')}<br>` : ''}
+          ${e.clothes?.length ? `<strong>Wore:</strong> ${e.clothes.join(', ')}<br>` : ''}
+          ${e.exercise?.length ? `<strong>Exercise:</strong> ${e.exercise.join(', ')}<br>` : ''}
+          ${e.water ? `<strong>Water:</strong> ${e.water} glasses<br>` : ''}
+          ${e.sleep ? `<strong>Sleep:</strong> ${e.sleep}h` : ''}${e.steps ? ` · <strong>Steps:</strong> ${e.steps.toLocaleString()}` : ''}
+          ${e.weather ? `<br><strong>Weather:</strong> ${e.weather.temp}°C, ${e.weather.humidity}% humidity` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function toggleHistory(header) {
+  const key = header.parentElement.querySelector('.history-detail').id.replace('hd-', '');
+  const detail = document.getElementById('hd-' + key);
+  detail.classList.toggle('open');
+}
+
+// ════════════════════════════════════════════════════════
+//  AI INSIGHTS
+// ════════════════════════════════════════════════════════
+async function runInsights() {
+  const days = Object.values(entries).sort((a,b) => a.date > b.date ? 1 : -1);
+  if (days.length < 2) {
+    document.getElementById('insights-content').innerHTML = '<div class="empty-state">Log at least 2 days to see patterns</div>';
+    return;
+  }
+
+  const content = document.getElementById('insights-content');
+  content.innerHTML = `<div class="ai-thinking"><div class="dot-pulse"><span></span><span></span><span></span></div> Analysing your patterns…</div>`;
+
+  const summary = days.map(e => {
+    const parts = [];
+    parts.push(`Date: ${e.date}`);
+    if (e.severity !== undefined) parts.push(`Skin severity: ${e.severity}/10`);
+    if (e.skin) parts.push(`Skin notes: "${e.skin}"`);
+    if (e.food) parts.push(`Food: ${e.food}`);
+    if (e.clothes?.length) parts.push(`Clothes: ${e.clothes.join(', ')}`);
+    if (e.exercise?.length) parts.push(`Exercise: ${e.exercise.join(', ')}`);
+    if (e.water) parts.push(`Water: ${e.water} glasses`);
+    if (e.sleep) parts.push(`Sleep: ${e.sleep}h`);
+    if (e.steps) parts.push(`Steps: ${e.steps}`);
+    if (e.meds?.length) parts.push(`Meds: ${e.meds.join(', ')}`);
+    if (e.weather) parts.push(`Weather: ${e.weather.temp}°C, ${e.weather.humidity}% humidity`);
+    if (e.cycle) parts.push(`Cycle phase: ${e.cycle}`);
+    if (e.plan) parts.push(`Treatment plan: ${e.plan}`);
+    if (e.daySummary) parts.push(`Day summary: "${e.daySummary}"`);
+    return parts.join(' | ');
+  }).join('\n');
+
+  const prompt = `You are a gentle, insightful health journal assistant for someone managing eczema. 
+Analyse these daily log entries and identify meaningful patterns between skin flare-ups (high severity scores) and potential triggers.
+
+DATA:
+${summary}
+
+Please provide:
+1. 2-3 specific patterns you notice (e.g. correlations between food, clothing, weather, sleep, cycle phase and skin severity)
+2. 1-2 positive observations (what seems to help)
+3. 1 gentle suggestion for what to track or try next
+
+Be specific and reference actual data from the entries. Use encouraging, warm language. Keep insights concise and actionable. Format with clear sections.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.[0]?.text || 'Could not generate insights.';
+
+    const sections = text.split('\n').filter(l => l.trim());
+    content.innerHTML = sections.map(line => {
+      if (line.match(/^[1-9]\.|^#+|^[A-Z][A-Z\s]+:/)) {
+        return `<div class="insight-card"><div class="insight-label">${line.replace(/^[1-9]\.\s*/, '').replace(/^#+\s*/, '').replace(/:$/, '')}</div>`;
+      } else if (line.trim()) {
+        return `<div class="insight-text">${line}</div></div>`;
+      }
+      return '';
+    }).join('');
+
+    if (!content.querySelector('.insight-card')) {
+      content.innerHTML = `<div class="insight-card"><div class="insight-label">Analysis</div><div class="insight-text">${text.replace(/\n/g,'<br>')}</div></div>`;
+    }
+  } catch(e) {
+    content.innerHTML = `<div class="insight-card"><div class="insight-label">Error</div><div class="insight-text">Could not reach AI. Check your connection and try again.</div></div>`;
+  }
+}
+
+// ════════════════════════════════════════════════════════
+//  SETTINGS & MODALS
+// ════════════════════════════════════════════════════════
+function renderSettings() {
+  document.getElementById('settings-plan-value').textContent = settings.plan;
+  const loc = settings.location;
+  document.getElementById('settings-location-value').textContent = loc || 'Not set';
+  renderStreak();
+}
+
+function updatePlanBadge() {
+  document.getElementById('current-plan-name').textContent = settings.plan;
+}
+
+function renderStreak() {
+  const bar = document.getElementById('streak-bar');
+  if (!bar) return;
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const k = d.toISOString().split('T')[0];
+    days.push({ k, done: !!entries[k], today: i === 0 });
+  }
+  bar.innerHTML = days.map(d => `<div class="streak-dot${d.done ? ' done' : ''}${d.today ? ' today' : ''}"></div>`).join('');
+  const streak = days.filter(d => d.done).length;
+  document.getElementById('streak-label').textContent = streak === 7 ? '🌟 Perfect week!' : `${streak} of 7 days logged`;
+}
+
+function openModal(id) {
+  // Pre-fill modals
+  if (id === 'modal-plan') {
+    document.getElementById('plan-name-input').value = settings.plan;
+    document.getElementById('plan-notes-input').value = settings.planNotes || '';
+  }
+  if (id === 'modal-meds') renderTagList('meds');
+  if (id === 'modal-exercise') renderTagList('exercise');
+  if (id === 'modal-clothes') renderTagList('clothes');
+  if (id === 'modal-location') document.getElementById('location-input').value = settings.location || '';
+
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+document.querySelectorAll('.modal-backdrop').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); });
+});
+
+function savePlan() {
+  settings.plan = document.getElementById('plan-name-input').value.trim() || settings.plan;
+  settings.planNotes = document.getElementById('plan-notes-input').value;
+  S.set('settings', settings);
+  updatePlanBadge();
+  closeModal('modal-plan');
+}
+
+function saveLocation() {
+  settings.location = document.getElementById('location-input').value.trim();
+  S.set('settings', settings);
+  document.getElementById('settings-location-value').textContent = settings.location || 'Not set';
+  closeModal('modal-location');
+}
+
+// Tag management
+function renderTagList(type) {
+  const listId = type + '-tag-list';
+  const el = document.getElementById(listId);
+  el.innerHTML = settings[type].map((t, i) => `
+    <span class="removable-tag">${t}<span class="remove-tag" onclick="removeTag('${type}',${i})">×</span></span>
+  `).join('');
+}
+
+function addTag(type) {
+  const input = document.getElementById('new-' + type + '-input');
+  const val = input.value.trim();
+  if (!val) return;
+  if (!settings[type].includes(val)) {
+    settings[type].push(val);
+    S.set('settings', settings);
+    renderTagList(type);
+  }
+  input.value = '';
+}
+
+function removeTag(type, i) {
+  settings[type].splice(i, 1);
+  S.set('settings', settings);
+  renderTagList(type);
+}
+
+// ════════════════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════════════════
+function showScreen(name, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ════════════════════════════════════════════════════════
+//  DATA EXPORT & CLEAR
+// ════════════════════════════════════════════════════════
+function exportData() {
+  const data = { settings, entries, exported: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'skin-journal-' + todayKey + '.json';
+  a.click();
+}
+
+function clearData() {
+  localStorage.clear();
+  entries = {};
+  location.reload();
+}
+
+// ════════════════════════════════════════════════════════
+//  BOOT
+// ════════════════════════════════════════════════════════
+init();
+</script>
+</body>
+</html>
